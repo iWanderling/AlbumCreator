@@ -6,9 +6,8 @@ import { JWT_KEY } from "../env/env.js"
 export function authMiddleware(req: any, res: Response, next: NextFunction) {
   const token = req.cookies.accessToken;
   if (!token) return res.status(401).json({ message: "Нет доступа" });
-
   try {
-    req.account = jwt.verify(token, JWT_KEY);
+    req.user = jwt.verify(token, JWT_KEY);
     next();
   } catch {
     res.status(401).json({ message: "Неправильный токен" });
@@ -16,15 +15,15 @@ export function authMiddleware(req: any, res: Response, next: NextFunction) {
 }
 
 export function register(req: Request, res: Response) {
-  const { login, email, password, name, surname, avatar } = req.body;
+  const { email, password, name } = req.body;
   try {
     const stmt = db.prepare(`
-    INSERT INTO users (login, email, password, avatar, name, surname)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO users (email, password, name, surname, avatar)
+    VALUES (?, ?, ?, ?, ?)
     `);
-    const info = stmt.run(login, email, password, avatar, name, surname);
+    const _ = stmt.run(email, password, name, null, null);
     res.status(201).json({
-      login: login
+      email: email
     })
   }
   catch (error) {
@@ -33,12 +32,11 @@ export function register(req: Request, res: Response) {
 }
 
 export function login(req: Request, res: Response) {
-  const { login, password } = req.body;
+  const { login: email, password } = req.body;
 
   try {
-    const stmt = db.prepare(`SELECT user_id, password FROM users WHERE login = ?`);
-    const account: any = stmt.get(login);
-
+    const stmt = db.prepare(`SELECT user_id, password FROM users WHERE email = ?`);
+    const account: any = stmt.get(email);
     if (account && password === account.password) {
       const token = jwt.sign({ userId: account.user_id }, JWT_KEY, { expiresIn: '24h' });
 
@@ -61,9 +59,59 @@ export function login(req: Request, res: Response) {
   }
 
   catch (error) {
-    console.log(error);
     res.status(400).json({
       error
-    })
+    });
   }
+}
+
+export function authProfile(req: any, res: Response) {
+  const userId = req.user.userId;
+
+  try {
+    const stmt = db.prepare(`SELECT email, name, surname FROM users WHERE user_id = ?`);
+    const data = stmt.get(userId);
+    res.json(data);
+  } catch {
+    res.status(401).json();
+  }
+
+}
+
+export function authSettings(req: any, res: Response) {
+  const userId = req.user.userId;
+  const data = req.body;
+
+  const stmt = db.prepare(`
+    UPDATE users
+    SET email=?, name=?, surname=?
+    WHERE user_id=?
+    `);
+
+  const _ = stmt.run(data.email, data.name, data.surname, userId);
+};
+
+export function authChangePassword(req: any, res: Response) {
+  const userId = req.user.userId;
+  const data = req.body;
+
+  const stmt1 = db.prepare(`
+    SELECT password
+    FROM users
+    WHERE user_id=?
+    `);
+
+  const current = stmt1.run(userId);
+
+  if (data.previous === current && data.new === data.submit) {
+    const stmt = db.prepare(`
+    UPDATE USERS
+    SET password=?
+    WHERE user_id=?
+    `);
+
+    const _ = stmt.run(data.password, userId);
+    console.log("super");
+  }
+
 }

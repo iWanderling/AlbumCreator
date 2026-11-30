@@ -6,12 +6,11 @@ db.pragma("foreign_keys=ON");
 db.exec(`
     CREATE TABLE IF NOT EXISTS users (
     user_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    login TEXT NOT NULL UNIQUE,
     email TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL,
-    avatar TEXT,
     name TEXT NOT NULL,
-    surname TEXT )
+    surname TEXT,
+    avatar TEXT )
 `);
 
 db.exec(`

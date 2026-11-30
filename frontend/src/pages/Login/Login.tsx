@@ -46,16 +46,14 @@ function LoginForm() {
 
     const status = res.status;
     const data = await res.json();
-
     console.log(status, data);
-
     if (status === 200 && data.passed) navigate("/profile");
     else if (status === 401 || !data.passed) e.target.reset();
   }
 
   return (
     <form onSubmit={handleLogin} className={styles.loginForm}>
-      <div><input className={styles.formInputEmail} type="text" name="login" id="login" placeholder="Ваша эл. почта" required /></div>
+      <div><input className={styles.formInputEmail} type="email" name="login" id="login" placeholder="Ваша эл. почта" required /></div>
       <div><input className={styles.formInputPassword} type="password" name="password" id="password" placeholder="Ваш пароль" required /></div>
       <button className={styles.loginButton}>Войти</button>
     </form>

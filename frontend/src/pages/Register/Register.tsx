@@ -1,29 +1,6 @@
 import styles from "./Register.module.css"
 import { useNavigate } from "react-router-dom"
 
-async function handleRegister(e: React.SubmitEvent<HTMLFormElement>) {
-  e.preventDefault();
-  const formData = new FormData(e.currentTarget);
-
-  const payload = {
-    login: formData.get("login"),
-    email: formData.get("email"),
-    password: formData.get("password"),
-    name: formData.get("name"),
-    surname: formData.get("surname") || null,
-    avatar: null
-  };
-
-  const response = await fetch("/api/register", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-
-  const status = await response.json();
-
-}
-
 function Header() {
   const navigate = useNavigate();
 
@@ -49,16 +26,30 @@ function FormHeader() {
 }
 
 function RegisterForm() {
+  const navigate = useNavigate();
+
+  async function handleRegister(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+
+    const payload = {
+      email: formData.get("email"),
+      password: formData.get("password"),
+      name: formData.get("name")
+    };
+
+    const res = await fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (data) navigate("/login");
+  }
+
   return (
     <form onSubmit={handleRegister} className={styles.registerForm}>
-      <div><input
-        className={styles.formInputEmail}
-        type="text"
-        name="login"
-        id="login"
-        placeholder="Ваш логин"
-        required />
-      </div>
       <div><input
         className={styles.formInputEmail}
         type="email"
@@ -75,13 +66,6 @@ function RegisterForm() {
         placeholder="Ваше имя"
         required /></div>
       <div><input
-        className={styles.formInputEmail}
-        type="text"
-        name="surname"
-        id="surname"
-        placeholder="Ваша фамилия" />
-      </div>
-      <div><input
         className={styles.formInputPassword}
         type="password"
         name="password"
@@ -94,14 +78,6 @@ function RegisterForm() {
 }
 
 export default function Register() {
-  // useEffect(() => {
-  //   const redirectIfAuthorised = async () => {
-  //     const currentUser = await get("current_user");
-  //     if (currentUser) navigate("/profile/settings");
-  //   }
-  //   redirectIfAuthorised();
-  // }, [])
-
   return (
     <>
       <Header />
