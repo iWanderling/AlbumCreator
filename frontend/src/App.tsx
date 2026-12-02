@@ -6,17 +6,17 @@ import Root from "./layouts/Root"
 import ProfileLayout from './layouts/ProfileLayout'
 
 // Pages
-import Main from './pages/Main/Main'
-import Error from "./pages/Error/Error"
-import Album from "./pages/Album/Album"
-import Settings from "./pages/Settings/Settings"
-import Profile from "./pages/Profile/Profile"
-import Login from './pages/Login/Login'
-import Register from './pages/Register/Register'
-import Sites from './pages/Sites/Sites'
-import MyAlbums from './pages/MyAlbums/MyAlbums'
-import Galleries from './pages/Galleries/Galleries'
-import EditAlbums from "./pages/EditAlbums/EditAlbums"
+import Main from './pages/basic/Main/Main'
+import Error from "./pages/basic/Error/Error"
+import Album from "./pages/community/Album/Album"
+import Settings from "./pages/profilesettings/Settings/Settings"
+import Profile from "./pages/community/Profile/Profile"
+import Login from './pages/auth/Login/Login'
+import Register from './pages/auth/Register/Register'
+import Sites from './pages/profilesettings/Sites/Sites'
+import MyAlbums from './pages/profilesettings/MyAlbums/MyAlbums'
+import Galleries from './pages/profilesettings/Galleries/Galleries'
+import EditAlbums from "./pages/profilesettings/EditAlbums/EditAlbums"
 
 const router = createBrowserRouter(
   createRoutesFromElements(
