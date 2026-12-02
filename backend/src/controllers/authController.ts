@@ -1,7 +1,9 @@
 import type { Request, Response, NextFunction } from "express";
 import db from "../db/database.js";
 import jwt from "jsonwebtoken";
-import { JWT_KEY } from "../env/env.js"
+import { JWT_KEY } from "../env/env.js";
+import multer from "multer";
+import path from "path";
 
 export function authMiddleware(req: any, res: Response, next: NextFunction) {
   const token = req.cookies.accessToken;
@@ -111,7 +113,53 @@ export function authChangePassword(req: any, res: Response) {
     `);
 
     const _ = stmt.run(data.password, userId);
-    console.log("super");
   }
+}
 
+export const authGetAvatar = (req: any, res: Response) => {
+  const userId = req.user.userId;
+
+  const stmt = db.prepare(`
+    SELECT avatar
+    FROM users
+    WHERE user_id=? 
+    `);
+
+  const data: any = stmt.get(userId);
+  const filepath = path.resolve(process.cwd(), "uploads");
+  const filename = path.join(filepath, data.avatar);
+  res.sendFile(filename);
+}
+
+
+export const authDownloadAvatar = (req: any, res: Response) => {
+
+  const storage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, 'uploads/'),
+    filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname))
+  });
+
+  const upload = multer({ storage }).single("image");
+
+  upload(req, res, (err) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    if (!req.file) {
+      return res.status(400).json({ error: 'Файл не выбран' });
+    }
+
+    const userId = req.user.userId;
+    const filename = req.file.filename;
+
+    const stmt = db.prepare(`
+      UPDATE users
+      SET avatar=?
+      WHERE user_id=?
+      `);
+
+    const _ = stmt.run(filename, userId);
+
+    res.json({ avatarSrc: filename });
+  });
 }

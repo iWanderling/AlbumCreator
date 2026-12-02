@@ -1,7 +1,7 @@
 import express from "express"
 import cookieParser from "cookie-parser"
 import cors from "cors"
-import { register, login, authMiddleware, authProfile, authSettings, authChangePassword } from "./controllers/authController.js"
+import { register, login, authMiddleware, authProfile, authSettings, authChangePassword, authDownloadAvatar, authGetAvatar } from "./controllers/authController.js"
 import main from "./controllers/mainController.js";
 
 const port = 5000;
@@ -18,4 +18,6 @@ app.post("/api/login", login);
 app.get("/api/profile", authMiddleware, authProfile);
 app.post("/api/settings/profile", authMiddleware, authSettings);
 app.post("/api/settings/password", authMiddleware, authChangePassword);
+app.get("/api/settings/avatar", authMiddleware, authGetAvatar);
+app.post("/api/settings/avatar", authMiddleware, authDownloadAvatar);
 app.listen(port, () => main(port));

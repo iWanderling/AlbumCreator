@@ -21,7 +21,7 @@ function ShowMessage({ messageText }: { messageText: string }) {
     };
 
     showMessageStatus();
-  }, []);
+  }, [message]);
 
   return (
     message && <div className={styles.message}>{message}</div>
@@ -127,54 +127,61 @@ function ChangePassword() {
   )
 }
 
-// function Avatar() {
+function Avatar() {
 
-//   const [image, setImage] = useState<string>();
-//   const inputfRef = useRef<HTMLInputElement>(null);
+  const [image, setImage] = useState<string>();
+  const inputfRef = useRef<HTMLInputElement>(null);
+  const [update, setUpdate] = useState<string>();
 
-//   useEffect(() => {
-//     const downloadAvatar = async () => {
-//       const currentUserEmail = await get("current_user");
-//       if (currentUserEmail) {
-//         const currentUser = await get(currentUserEmail);
-//         const userAvatar = currentUser.avatar;
-//         if (userAvatar) setImage(URL.createObjectURL(currentUser.avatar));
-//       }
-//     }
-//     downloadAvatar();
-//   }, []);
+  useEffect(() => {
+    const downloadAvatar = async () => {
+      const res = await fetch("/api/settings/avatar", {
+        method: "GET",
+        credentials: "include"
+      });
 
-//   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-//     const file = Array.from(e.target.files || [])[0];
-//     if (!file) return;
-//     const currentUserEmail = await get("current_user");
-//     if (currentUserEmail) {
-//       const currentUser = await get(currentUserEmail);
-//       set(currentUserEmail, {
-//         ...currentUser,
-//         avatar: file
-//       })
-//     }
-//     const fileURL = URL.createObjectURL(file);
-//     setImage(fileURL);
-//   }
+      if (res.ok) {
+        setImage(res.url);
+      }
+    }
+    downloadAvatar();
+  }, [image]);
 
-//   return (
-//     <>
-//       <form className={styles.avatarBlock} onSubmit={(e) => e.preventDefault()}>
-//         <img className={styles.avatar} src={image} />
-//         <input
-//           ref={inputfRef}
-//           onChange={handleFileChange}
-//           type="file"
-//           accept="image/*"
-//           multiple
-//           hidden />
-//         <button className={styles.avatarButton} onClick={() => { inputfRef.current?.click() }}>Загрузить фото</button>
-//       </form>
-//     </>
-//   )
-// }
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = Array.from(e.target.files || [])[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    const res = await fetch('/api/settings/avatar', {
+      method: 'POST',
+      body: formData,
+      credentials: "include"
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      setImage(data.avatarSrc);
+    }
+  }
+
+  return (
+    <>
+      <form className={styles.avatarBlock} onSubmit={(e) => e.preventDefault()}>
+        <img className={styles.avatar} src={image} />
+        <input
+          ref={inputfRef}
+          onChange={handleFileChange}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden />
+        <button className={styles.avatarButton} onClick={() => { inputfRef.current?.click() }}>Загрузить фото</button>
+      </form>
+    </>
+  )
+}
 
 export default function Settings() {
 
@@ -201,7 +208,7 @@ export default function Settings() {
     <>
       <main className={styles.mainBlock}>
         <div className={styles.settingsBlock}>
-          {/* <Avatar /> */}
+          <Avatar />
           <ul className={styles.navBlock}>
             <li className={styles.navItem}><a className={styles.navLink} onClick={() => setActiveSettings(true)}>Личные данные</a></li>
             <li className={styles.navItem}><a className={styles.navLink} onClick={() => setActiveSettings(false)}>Сменить пароль</a></li>
