@@ -45,3 +45,44 @@ export function createAlbum(req: any, res: Response) {
     res.status(200).json({ albumId });
   })
 }
+
+export function showAlbums(req: any, res: Response) {
+  const userId = req.user.userId;
+  const toResponse: any[] = [];
+
+  const getAlbumsStatement = db.prepare(`
+    SELECT album_id, title FROM albums
+    WHERE user_id=?
+    `);
+  let data: any = getAlbumsStatement.all(userId);
+
+  const getImagesStatement = db.prepare(`
+      SELECT source FROM images
+      WHERE album_id=?
+  `);
+
+  for (let album of data) {
+    let albumId = album.album_id;
+    let albumTitle = album.title;
+
+    let data: any = getImagesStatement.get(albumId);
+    toResponse.push({
+      title: albumTitle,
+      cover: `/api/images/a/${data.source}`,
+      albumId
+    });
+  }
+
+  res.status(200).json(toResponse);
+}
+
+export function getAlbumImage(req: Request, res: Response) {
+  const source: any = req.params.source;
+
+  if (!source) createErrorResponse(res, 400, "Имя файла не указано!");
+
+  const basename = path.basename(source);
+  const pathDir = path.resolve(process.cwd(), "uploads");
+  const fullPath = path.join(pathDir, basename);
+  res.sendFile(fullPath);
+}

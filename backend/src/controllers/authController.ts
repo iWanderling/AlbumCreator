@@ -131,7 +131,6 @@ export const authGetAvatar = (req: any, res: Response) => {
   res.sendFile(filename);
 }
 
-
 export const authDownloadAvatar = (req: any, res: Response) => {
 
   const storage = multer.diskStorage({

@@ -2,7 +2,7 @@ import express from "express"
 import cookieParser from "cookie-parser"
 import cors from "cors"
 import { register, login, authMiddleware, authProfile, authSettings, authChangePassword, authDownloadAvatar, authGetAvatar } from "./controllers/authController.js"
-import { createAlbum } from "./controllers/albumController.js";
+import { createAlbum, showAlbums, getAlbumImage } from "./controllers/albumController.js";
 
 import main from "./controllers/mainController.js";
 
@@ -26,8 +26,13 @@ app.post("/api/settings/password", authMiddleware, authChangePassword);
 app.get("/api/settings/avatar", authMiddleware, authGetAvatar);
 app.post("/api/settings/avatar", authMiddleware, authDownloadAvatar);
 
-// Create new album
+// Creating & editing albums
 app.post("/api/albums/create", authMiddleware, createAlbum);
+app.get("/api/albums/show", authMiddleware, showAlbums);
+
+// Get images (avatar / album)
+// app.get("/api/image/u", getUserImage);
+app.get("/api/images/a/:source", getAlbumImage);
 
 // Starting a server
 app.listen(port, () => main(port));

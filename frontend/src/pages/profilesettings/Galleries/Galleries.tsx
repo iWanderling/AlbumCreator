@@ -42,7 +42,7 @@ export default function Galleries() {
       credentials: 'include',
     });
 
-    if (res.ok) navigate("/albums");
+    if (res.ok) navigate("/profile/albums");
   }
 
   return (
@@ -78,7 +78,6 @@ export default function Galleries() {
               Загрузить изображения
             </button>
           </form>
-          {/* <div className={styles.albumTitle}>{title}</div> */}
           <div className={styles.albumImages}>
             {imagesUrl && imagesUrl.map((image, index) => (
               <img className={styles.image} key={index} src={image} />
