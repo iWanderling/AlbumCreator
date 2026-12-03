@@ -2,7 +2,8 @@ import express from "express"
 import cookieParser from "cookie-parser"
 import cors from "cors"
 import { register, login, authMiddleware, authProfile, authSettings, authChangePassword, authDownloadAvatar, authGetAvatar } from "./controllers/authController.js"
-import { createAlbum, showAlbums, deleteAlbum, getAlbumImage, editAlbum, saveChangesAlbum, deleteImagesAlbum } from "./controllers/albumController.js";
+import { createAlbum, showAlbums, deleteAlbum, getAlbumImage, getUserImage, editAlbum, saveChangesAlbum, deleteImagesAlbum } from "./controllers/albumController.js";
+import { showAlbum, showProfile } from "./controllers/shareController.js";
 
 import main from "./controllers/mainController.js";
 
@@ -36,8 +37,12 @@ app.get("/api/albums/edit/:album_id", authMiddleware, editAlbum);
 app.post("/api/albums/edit/:album_id", authMiddleware, saveChangesAlbum);
 app.delete("/api/albums/edit/:image_id", authMiddleware, deleteImagesAlbum);
 
+// Share albums & user profile
+app.get("/api/share/albums/:album_id", showAlbum);
+app.get("/api/share/profiles/:profile_id", showProfile);
+
 // Get images (avatar / album)
-// app.get("/api/image/u", getUserImage);
+app.get("/api/images/u/:source", getUserImage);
 app.get("/api/images/a/:source", getAlbumImage);
 
 // Starting a server

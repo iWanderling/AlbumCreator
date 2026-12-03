@@ -87,6 +87,18 @@ export function getAlbumImage(req: Request, res: Response) {
   res.sendFile(fullPath);
 }
 
+export function getUserImage(req: Request, res: Response) {
+  const source: any = req.params.source;
+
+  console.log(source);
+  if (!source) createErrorResponse(res, 400, "Имя файла не указано!");
+
+  const basename = path.basename(source);
+  const pathDir = path.resolve(process.cwd(), "uploads");
+  const fullPath = path.join(pathDir, basename);
+  res.sendFile(fullPath);
+}
+
 export function deleteAlbum(req: any, res: Response) {
   const albumId = req.body.albumId;
 

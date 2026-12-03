@@ -1,49 +1,44 @@
 import "./Album.module.css"
 import styles from "./Album.module.css"
-import { useNavigate, useParams } from "react-router-dom"
+import { useParams, useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
-import { get } from "idb-keyval"
-
 
 export default function Album() {
 
-  const [albumTitle, setAlbumTitle] = useState<string>()
-  const [urlAlbumImages, setUrlAlbumImages] = useState<string[]>([]);
-  const albumID = useParams()["album_id"];
+  const [title, setTitle] = useState<string>()
+  const [album, setAlbum] = useState<string[]>([]);
+  const albumId = useParams()["album_id"];
   const navigate = useNavigate();
 
   useEffect(() => {
     const downloadAlbum = async () => {
-      const currentUserEmail = await get("current_user");
-      if (currentUserEmail) {
-        const currentUserData = await get(currentUserEmail);
-        const album = currentUserData.albums.find((a: any) => a.title === albumID);
-        if (album) {
-          const filesURL: string[] = [];
-
-          for (let i = 0; i < album.images.length; i++) {
-            filesURL.push(URL.createObjectURL(album.images[i]));
-          }
-
-          setAlbumTitle(album.title);
-          setUrlAlbumImages(filesURL);
+      const res = await fetch(`/api/share/albums/${albumId}`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          'Content-Type': 'application/json'
         }
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        console.log(data);
+        setTitle(data.title);
+        setAlbum(data.sources);
       }
     }
-
-    if (albumID) {
-      downloadAlbum();
-    }
+    downloadAlbum();
   }, []);
 
   return (
     <>
       <main className={styles.main}>
         <div className={styles.content}>
-          <div className={styles.albumTitle}>{albumTitle}</div>
+          <button onClick={() => navigate(-1)}>X</button>
+          <div className={styles.albumTitle}>{title}</div>
           <div className={styles.albumImages}>
-            {urlAlbumImages.map((image, index) => (
-              <img className={styles.image} key={index} src={image} onClick={() => navigate(`/image/${image}`)} />
+            {album.map((image, index) => (
+              <img className={styles.image} key={index} src={image} />
             ))}
           </div>
         </div>

@@ -30,8 +30,8 @@ const router = createBrowserRouter(
         <Route path="galleries" element={<Galleries />} />
         <Route path="albums" element={<MyAlbums />} />
       </Route>
-      <Route path="albums/:album_id" element={<Album />} />
-      <Route path="profile/:profile_id" element={<Profile />} />
+      <Route path="share/albums/:album_id" element={<Album />} />
+      <Route path="share/profiles/:profile_id" element={<Profile />} />
       <Route path="profile/albums/:album_id" element={<EditAlbums />} />
       <Route path="login" element={<Login />}></Route>
       <Route path="register" element={<Register />}></Route>
