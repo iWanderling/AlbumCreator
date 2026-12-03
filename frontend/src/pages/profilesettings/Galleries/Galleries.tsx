@@ -1,50 +1,48 @@
 import { useRef, useState } from "react"
 import styles from "./Galleries.module.css"
 import { useNavigate } from "react-router-dom";
-import { get, set } from "idb-keyval";
 
 export default function Galleries() {
 
-  const [title, setTitle] = useState<any>();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [urlImages, setUrlImages] = useState<string[]>([]);
-  const [fileImages, setFileImages] = useState<File[]>([]);
+  const [images, setImages] = useState<File[]>([]);
+  const [imagesUrl, setImagesUrl] = useState<string[]>();
   const navigate = useNavigate();
 
-  // Download images into album
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+  const handleDownloadImages = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files: File[] = Array.from(e.target.files || []);
     if (!files.length) return;
 
-    const filesURL: string[] = [];
+    const imagesUrl: string[] = [];
+    files.forEach((file: File) => {
+      imagesUrl.push(URL.createObjectURL(file));
+    });
 
-    for (let i = 0; i < files.length; i++) {
-      filesURL.push(URL.createObjectURL(files[i]));
-    }
-
-    setUrlImages((p) => [...p, ...filesURL]);
-    setFileImages((p) => [...p, ...files]);
-    e.target.value = "";
+    setImages(files);
+    setImagesUrl(imagesUrl);
   }
 
-  // Change album title
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.target);
-    const albumTitle = formData.get("title");
-    
-    const currentUserEmail = await get("current_user");
-    if (currentUserEmail) {
-      const currentUserData = await get(currentUserEmail);
-      currentUserData.albums.push({
-        title: albumTitle,
-        images: fileImages
+
+    const formInfo = new FormData(e.target);
+    const title = formInfo.get("title");
+    const formData = new FormData();
+
+    if (title) {
+      formData.append("title", title);
+      images.forEach((file: File) => {
+        formData.append('images', file);
       });
-      await set(currentUserEmail, {
-        ...currentUserData
-      });
-      navigate(`/profile/my-albums/${albumTitle}`);
-    };
+    }
+
+    const res = await fetch('/api/albums/create', {
+      method: 'POST',
+      body: formData,
+      credentials: 'include',
+    });
+
+    if (res.ok) navigate("/albums");
   }
 
   return (
@@ -69,21 +67,21 @@ export default function Galleries() {
             </button>
             <input
               ref={inputRef}
-              onChange={handleFileChange}
+              onChange={handleDownloadImages}
               type="file"
               accept="image/*"
               multiple
               hidden />
             <button
-              className={styles.submitButton}
+              className={styles.submitButton} type="button"
               onClick={() => inputRef.current?.click()}>
               Загрузить изображения
             </button>
           </form>
-          <div className={styles.albumTitle}>{title}</div>
+          {/* <div className={styles.albumTitle}>{title}</div> */}
           <div className={styles.albumImages}>
-            {urlImages.map((image, index) => (
-              <img className={styles.image} key={index} src={image} onClick={() => navigate(`/image/${image}`)} />
+            {imagesUrl && imagesUrl.map((image, index) => (
+              <img className={styles.image} key={index} src={image} />
             ))}
           </div>
         </div>

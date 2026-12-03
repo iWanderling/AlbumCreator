@@ -131,7 +131,6 @@ function Avatar() {
 
   const [image, setImage] = useState<string>();
   const inputfRef = useRef<HTMLInputElement>(null);
-  const [update, setUpdate] = useState<string>();
 
   useEffect(() => {
     const downloadAvatar = async () => {

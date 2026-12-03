@@ -1,5 +1,4 @@
 import styles from "./MyAlbums.module.css"
-import { get, set } from "idb-keyval"
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -9,41 +8,27 @@ export default function MyAlbums() {
   const navigate = useNavigate();
   const [albums, setAlbums] = useState<{ title: string, url: string }[]>([]);
 
-  useEffect(() => {
-    const downloadAlbums = async () => {
-      const currentUserEmail = await get("current_user");
-      const currentUserData = await get(currentUserEmail);
+  const downloadAlbums = async () => {
+    const res = await fetch("/api/albums", {
+      method: "GET",
+      credentials: "include"
+    });
 
-      if (currentUserData) {
-        const allAlbums = currentUserData.albums;
-        const covers = [];
-
-        for (let i = 0; i < allAlbums.length; i++) {
-          covers.push({
-            title: allAlbums[i].title,
-            url: URL.createObjectURL(allAlbums[i].images[0])
-          })
-        }
-        setAlbums(covers);
-      }
+    if (res.ok) {
     }
+  };
+
+  const deleteAlbum = async (albumId: number) => {
+    const res = await fetch("/api/albums", {
+      method: "DELETE",
+      credentials: "include",
+      body: JSON.stringify({ albumId })
+    });
+  }
+
+  useEffect(() => {
     downloadAlbums();
   }, [albums]);
-
-  const deleteAlbum = async (title: string) => {
-    const currentUserEmail = await get("current_user");
-    const currentUserData = await get(currentUserEmail);
-
-    if (currentUserData) {
-      const allAlbums = currentUserData.albums;
-      const newAlbums = allAlbums.filter((a: any) => a.title !== title)
-      await set(currentUserEmail, {
-        ...currentUserData,
-        albums: newAlbums
-      })
-      setAlbums((p) => [...newAlbums]);
-    }
-  }
 
   return (
     <>

@@ -11,7 +11,6 @@ export default function EditAlbums() {
   const [album, setAlbum] = useState<{ file: File, url: string }[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
-
   useEffect(() => {
     const downloadAlbum = async () => {
       const currentUserEmail = await get("current_user");
