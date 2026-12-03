@@ -1,30 +1,36 @@
 import styles from "./EditAlbums.module.css"
-import { get, set } from "idb-keyval"
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
+interface Image {
+  imageId: number,
+  source: string
+}
 
 export default function EditAlbums() {
 
   const navigate = useNavigate();
-  const albumID = useParams()["album_id"]
+  const albumId = useParams()["album_id"];
   const [title, setTitle] = useState<string>();
-  const [album, setAlbum] = useState<{ file: File, url: string }[]>([]);
+  const [album, setAlbum] = useState<Image[]>([]);
+  const [images, setImages] = useState<any[]>([]);
+  const [imagesTempUrl, setImagesTempUrl] = useState<string[]>();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const downloadAlbum = async () => {
-      const currentUserEmail = await get("current_user");
-      const currentUserData = await get(currentUserEmail);
-
-      if (currentUserData) {
-        const currentAlbum = currentUserData.albums.find((a: any) => a.title === albumID);
-        const data = [];
-
-        for (let i = 0; i < currentAlbum.images.length; i++) {
-          data.push({ file: currentAlbum.images[i], url: URL.createObjectURL(currentAlbum.images[i]) })
+      const res = await fetch(`/api/albums/edit/${albumId}`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          'Content-Type': 'application/json'
         }
-        setAlbum(data);
-        setTitle(currentAlbum.title)
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setTitle(data.title);
+        setAlbum(data.images);
       }
     }
     downloadAlbum();
@@ -32,47 +38,52 @@ export default function EditAlbums() {
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.target);
-    const albumTitle = formData.get("title") as string;
 
-    const currentUserEmail = await get("current_user");
-    if (currentUserEmail) {
-      const currentUserData = await get(currentUserEmail);
-      const currentUserAlbums = currentUserData.albums;
-      for (let i = 0; i < currentUserAlbums.length; i++) {
-        if (currentUserAlbums[i].title === albumID) {
-          currentUserAlbums[i].title = albumTitle;
-          currentUserAlbums[i].images = album.map((value) => value.file);
-        }
-      }
-      set(currentUserEmail, {
-        ...currentUserData,
-        albums: [...currentUserAlbums]
-      })
-      setTitle(albumTitle);
-      navigate(`/profile/my-albums/`);
-    }
-  }
+    const formInfo = new FormData(e.target);
+    const title = formInfo.get("title");
+    const formData = new FormData();
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (!files.length) return;
-
-    const data: { file: File, url: string }[] = [];
-
-    for (let i = 0; i < files.length; i++) {
-      data.push({
-        file: files[i],
-        url: URL.createObjectURL(files[i])
+    if (title) {
+      formData.append("title", title);
+      images.forEach((file: File) => {
+        formData.append('images', file);
       });
     }
 
-    setAlbum((p) => [...p, ...data]);
-    e.target.value = "";
+    const res = await fetch(`/api/albums/edit/${albumId}`, {
+      method: 'POST',
+      body: formData,
+      credentials: 'include',
+    });
+
+    if (res.ok) navigate("/profile/albums");
   }
 
-  const deleteImage = (url: string) => {
-    setAlbum((p) => p.filter((value) => value.url != url));
+  const handleDownloadImages = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files: File[] = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    const imagesUrl: string[] = [];
+    files.forEach((file: File) => {
+      imagesUrl.push(URL.createObjectURL(file));
+    });
+
+    setImages(files);
+    setImagesTempUrl(imagesUrl);
+  }
+
+  const deleteImage = async (imageId: number) => {
+    const res = await fetch(`/api/albums/edit/${imageId}`, {
+      method: "DELETE",
+      credentials: "include",
+      headers: {
+        'Content-Type': 'application/json'
+      },
+    });
+
+    if (res.ok) {
+      setAlbum((p) => p.filter(a => a.imageId !== imageId));
+    }
   }
 
   return (
@@ -95,7 +106,7 @@ export default function EditAlbums() {
           </button>
           <input
             ref={inputRef}
-            onChange={handleFileChange}
+            onChange={handleDownloadImages}
             type="file"
             accept="image/*"
             multiple
@@ -107,8 +118,13 @@ export default function EditAlbums() {
           </button>
         </form>
         <div className={styles.images}>
-          {album && album.map((data, index) => (
-            <img className={styles.albumImg} key={index} src={data.url} onClick={() => deleteImage(data.url)}/>
+          {album && album.map((image, index) => (
+            <img className={styles.albumImg} key={index} src={image.source} onClick={() => deleteImage(image.imageId)} />
+          ))}
+        </div>
+        <div className={styles.images}>
+          {imagesTempUrl && imagesTempUrl.map((image, index) => (
+            <img className={styles.albumImg} key={index} src={image} />
           ))}
         </div>
       </main>

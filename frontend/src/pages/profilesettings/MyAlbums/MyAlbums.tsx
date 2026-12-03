@@ -26,11 +26,18 @@ export default function MyAlbums() {
   };
 
   const deleteAlbum = async (albumId: number) => {
-    const res = await fetch("/api/albums", {
+    const res = await fetch("/api/albums/delete", {
       method: "DELETE",
       credentials: "include",
-      body: JSON.stringify({ albumId })
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ albumId: albumId })
     });
+
+    if (res.ok) {
+      setAlbums((p) => p.filter(a => a.albumId !== albumId));
+    }
   }
 
   useEffect(() => {
@@ -46,12 +53,12 @@ export default function MyAlbums() {
         <div className={styles.profileAlbums}>
           {albums && albums.map((album, index) => (
             <div className={styles.albumBlock} key={index}>
-              <div className={styles.album} key={index} onClick={() => navigate(`/album/${album.albumId}`)}>
+              <div className={styles.album} key={index} onClick={() => navigate(`/profile/albums/${album.albumId}`)}>
                 <img className={styles.albumImg} src={album.cover} />
                 <div className={styles.albumTitle}>{album.title}</div>
               </div>
               <div className={styles.ruleButtons} >
-                <button className={styles.ruleButton} onClick={() => navigate(`${album.title}`)}>Редактировать</button>
+                <button className={styles.ruleButton} onClick={() =>  navigate(`/profile/albums/${album.albumId}`)}>Редактировать</button>
                 <button className={styles.ruleButton} onClick={() => deleteAlbum(album.albumId)}>Удалить</button>
               </div>
             </div>
