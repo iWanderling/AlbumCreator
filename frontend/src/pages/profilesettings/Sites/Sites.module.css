@@ -1,0 +1,31 @@
+.main {
+  margin: 0;
+  font-size: 24px;
+}
+
+.mainTitle {
+  margin: 60px 0;
+  text-align: center;
+}
+
+.usersBlock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.userCard {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.userCardImage {
+  width: 160px;
+  height: 160px;
+  border-radius: 120px;
+  background-color: var(--hover-color);
+  object-fit: cover;
+}

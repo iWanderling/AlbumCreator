@@ -66,3 +66,13 @@ export function showProfile(req: Request, res: Response) {
     albums
   })
 }
+
+export function showUsers(req: Request, res: Response) {
+  const getUsersStatement = db.prepare(`
+    SELECT user_id, name, surname, avatar
+    FROM users
+    `);
+  const data: any = getUsersStatement.all();
+  for (let user of data) user.avatar = `/api/images/a/${user.avatar}`;
+  res.status(200).json(data);
+}

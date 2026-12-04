@@ -3,7 +3,7 @@ import cookieParser from "cookie-parser"
 import cors from "cors"
 import { register, login, authLogin, authMiddleware, authProfile, authSettings, authChangePassword, authDownloadAvatar, authGetAvatar, authLogout } from "./controllers/authController.js"
 import { createAlbum, showAlbums, deleteAlbum, getAlbumImage, getUserImage, editAlbum, saveChangesAlbum, deleteImagesAlbum } from "./controllers/albumController.js";
-import { showAlbum, showProfile } from "./controllers/shareController.js";
+import { showAlbum, showProfile, showUsers } from "./controllers/shareController.js";
 
 import main from "./controllers/mainController.js";
 
@@ -39,7 +39,8 @@ app.get("/api/albums/edit/:album_id", authMiddleware, editAlbum);
 app.post("/api/albums/edit/:album_id", authMiddleware, saveChangesAlbum);
 app.delete("/api/albums/edit/:image_id", authMiddleware, deleteImagesAlbum);
 
-// Share albums & user profile
+// Share albums & user profiles
+app.get("/api/share/users", showUsers);
 app.get("/api/share/albums/:album_id", showAlbum);
 app.get("/api/share/profiles/:profile_id", showProfile);
 
