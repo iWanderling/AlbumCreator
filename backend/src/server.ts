@@ -1,7 +1,7 @@
 import express from "express"
 import cookieParser from "cookie-parser"
 import cors from "cors"
-import { register, login, authMiddleware, authProfile, authSettings, authChangePassword, authDownloadAvatar, authGetAvatar } from "./controllers/authController.js"
+import { register, login, authLogin, authMiddleware, authProfile, authSettings, authChangePassword, authDownloadAvatar, authGetAvatar, authLogout } from "./controllers/authController.js"
 import { createAlbum, showAlbums, deleteAlbum, getAlbumImage, getUserImage, editAlbum, saveChangesAlbum, deleteImagesAlbum } from "./controllers/albumController.js";
 import { showAlbum, showProfile } from "./controllers/shareController.js";
 
@@ -19,6 +19,8 @@ app.use(cors({
 // Auth
 app.post("/api/login", login);
 app.post("/api/register", register);
+app.get("/api/auth", authMiddleware, authLogin);
+app.get("/api/logout", authMiddleware, authLogout);
 
 // Profile settings
 app.get("/api/profile", authMiddleware, authProfile);

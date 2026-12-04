@@ -1,41 +1,13 @@
 import { useState, useEffect, useRef } from "react"
+import { ShowMessage, createMessage, type MessageType } from "../../../components/ShowMessage/ShowMessage";
 import styles from "./Settings.module.css"
+import { useNavigate } from "react-router-dom";
 
 interface UserSettings {
   email: string,
   name: string,
   surname: string | null
 };
-
-interface MessageType {
-  text: string,
-  id: number
-}
-
-function createMessage(text: string): MessageType {
-  return { text, id: Date.now() };
-}
-
-function ShowMessage({ msg }: { msg: MessageType | null }) {
-  const [message, setMessage] = useState<MessageType | null>();
-  const messageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    const showMessageStatus = async () => {
-      setMessage(msg);
-      if (messageTimerRef.current) {
-        clearTimeout(messageTimerRef.current);
-      }
-      messageTimerRef.current = setTimeout(() => setMessage({ text: "", id: Date.now() }), 2000);
-    };
-
-    showMessageStatus();
-  }, [msg]);
-
-  return (
-    message && message.text && <div className={styles.message}>{message.text}</div>
-  );
-}
 
 function PersonalData({ user }: { user: UserSettings }) {
   const [email, setEmail] = useState<string>();
@@ -200,8 +172,23 @@ function Avatar() {
 
 export default function Settings() {
 
+  const navigate = useNavigate();
   const [activeSettings, setActiveSettings] = useState<boolean>(true);
-  const [user, setUser] = useState<UserSettings>();
+  const [user, setUser] = useState<UserSettings | null>();
+
+  const handleLogout = async () => {
+    const res = await fetch("/api/logout", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include"
+    });
+
+    const data: any = await res.json();
+    if (res.ok && data.success) {
+      setUser(null);
+      navigate("/login");
+    }
+  }
 
   useEffect(() => {
     const downloadProfile = async () => {
@@ -224,6 +211,7 @@ export default function Settings() {
       <main className={styles.mainBlock}>
         <div className={styles.settingsBlock}>
           <Avatar />
+          <button onClick={() => handleLogout()}>X</button>
           <ul className={styles.navBlock}>
             <li className={styles.navItem}><a className={styles.navLink} onClick={() => setActiveSettings(true)}>Личные данные</a></li>
             <li className={styles.navItem}><a className={styles.navLink} onClick={() => setActiveSettings(false)}>Сменить пароль</a></li>

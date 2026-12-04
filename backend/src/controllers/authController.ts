@@ -16,9 +16,28 @@ export function authMiddleware(req: any, res: Response, next: NextFunction) {
   }
 }
 
+export function authLogout(req: Request, res: Response) {
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/"
+  });
+
+  return res.status(200).json({ success: true });
+}
+
 export function register(req: Request, res: Response) {
   const { email, password, name } = req.body;
   try {
+
+    const checkStmt = db.prepare(`
+      SELECT user_id
+      FROM users
+      WHERE email=?
+      `);
+    const data: any = checkStmt.get(email);
+    if (data && data.user_id) res.status(400).json({ message: "Пользователь уже существует!" });
+
     const stmt = db.prepare(`
     INSERT INTO users (email, password, name, surname, avatar)
     VALUES (?, ?, ?, ?, ?)
@@ -31,6 +50,10 @@ export function register(req: Request, res: Response) {
   catch (error) {
     res.status(400).json({ error });
   }
+}
+
+export function authLogin(req: Request, res: Response) {
+  res.status(200).json();
 }
 
 export function login(req: Request, res: Response) {
@@ -118,7 +141,7 @@ export function authChangePassword(req: any, res: Response) {
     res.status(200).json({ message: "changed" });
   }
   else {
-    res.status(401).json({message: "failed"});
+    res.status(401).json({ message: "failed" });
   }
 }
 

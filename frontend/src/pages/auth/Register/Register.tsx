@@ -1,5 +1,7 @@
 import styles from "./Register.module.css"
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom";
+import { ShowMessage, createMessage, type MessageType } from "../../../components/ShowMessage/ShowMessage";
+import { useEffect, useState } from "react";
 
 function Header() {
   const navigate = useNavigate();
@@ -26,6 +28,7 @@ function FormHeader() {
 }
 
 function RegisterForm() {
+  const [message, setMessage] = useState<MessageType | null>();
   const navigate = useNavigate();
 
   async function handleRegister(e: React.SubmitEvent<HTMLFormElement>) {
@@ -45,7 +48,8 @@ function RegisterForm() {
     });
 
     const data = await res.json();
-    if (data) navigate("/login");
+    if (res.ok && data) navigate("/login");
+    else setMessage(createMessage(data.message));
   }
 
   return (
@@ -73,11 +77,27 @@ function RegisterForm() {
         placeholder="Ваш пароль"
         required /></div>
       <button className={styles.registerButton} type="submit">Регистрация</button>
+      {message && <ShowMessage msg={message} />}
     </form>
   )
 }
 
 export default function Register() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const redirectIfAuthorised = async () => {
+      const res = await fetch("/api/auth", {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+      });
+
+      if (res.ok) navigate("/profile/settings");
+    }
+    redirectIfAuthorised()
+  }, []);
+
   return (
     <>
       <Header />
