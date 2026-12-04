@@ -7,24 +7,33 @@ interface UserSettings {
   surname: string | null
 };
 
-function ShowMessage({ messageText }: { messageText: string }) {
-  const [message, setMessage] = useState<string>();
+interface MessageType {
+  text: string,
+  id: number
+}
+
+function createMessage(text: string): MessageType {
+  return { text, id: Date.now() };
+}
+
+function ShowMessage({ msg }: { msg: MessageType | null }) {
+  const [message, setMessage] = useState<MessageType | null>();
   const messageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const showMessageStatus = async () => {
-      setMessage(messageText);
+      setMessage(msg);
       if (messageTimerRef.current) {
         clearTimeout(messageTimerRef.current);
       }
-      messageTimerRef.current = setTimeout(() => setMessage(""), 2000);
+      messageTimerRef.current = setTimeout(() => setMessage({ text: "", id: Date.now() }), 2000);
     };
 
     showMessageStatus();
-  }, [message]);
+  }, [msg]);
 
   return (
-    message && <div className={styles.message}>{message}</div>
+    message && message.text && <div className={styles.message}>{message.text}</div>
   );
 }
 
@@ -32,7 +41,7 @@ function PersonalData({ user }: { user: UserSettings }) {
   const [email, setEmail] = useState<string>();
   const [name, setName] = useState<string>();
   const [surname, setSurname] = useState<string>();
-  const [message, setMessage] = useState<string>("");
+  const [message, setMessage] = useState<MessageType | null>();
 
   useEffect(() => {
     if (user) {
@@ -44,6 +53,7 @@ function PersonalData({ user }: { user: UserSettings }) {
   }, [user]);
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+
     e.preventDefault();
     const formData = new FormData(e.target);
 
@@ -61,8 +71,9 @@ function PersonalData({ user }: { user: UserSettings }) {
     });
 
     const data = await res.json();
-    if (data) setMessage("Данные изменены!");
-    else setMessage("Что-то пошло не так!")
+
+    if (data) setMessage(createMessage("Данные изменены!"));
+    else setMessage(createMessage("Что-то пошло не так!"));
   }
 
   return (
@@ -80,13 +91,14 @@ function PersonalData({ user }: { user: UserSettings }) {
           <input className={styles.formDataInput} type="email" name="email" defaultValue={email} placeholder="E-mail" />
         </div>
         <button className={styles.submitButton} type="submit" >Сохранить изменения</button>
-        <ShowMessage messageText={message} />
+        {message && <ShowMessage msg={message} />}
       </form>
     </>
   )
 }
 
 function ChangePassword() {
+  const [message, setMessage] = useState<MessageType | null>();
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -104,6 +116,9 @@ function ChangePassword() {
       credentials: "include",
       body: JSON.stringify(payload)
     });
+
+    if (res.ok) setMessage(createMessage("Пароль изменён!"));
+    else setMessage(createMessage("Не удалось изменить пароль!"));
   };
 
   return (
@@ -122,6 +137,7 @@ function ChangePassword() {
           <input className={styles.formPasswordInput} type="password" name="submit-new" />
         </div>
         <button className={styles.submitButton}>Сохранить изменения</button>
+        {message && <ShowMessage msg={message} />}
       </form>
     </>
   )

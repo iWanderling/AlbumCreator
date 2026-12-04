@@ -91,6 +91,8 @@ export function authSettings(req: any, res: Response) {
     `);
 
   const _ = stmt.run(data.email, data.name, data.surname, userId);
+
+  res.status(200).json({ success: "true" });
 };
 
 export function authChangePassword(req: any, res: Response) {
@@ -103,16 +105,20 @@ export function authChangePassword(req: any, res: Response) {
     WHERE user_id=?
     `);
 
-  const current = stmt1.run(userId);
+  const current: any = stmt1.get(userId);
 
-  if (data.previous === current && data.new === data.submit) {
+  if (data.previous === current.password && data.new === data.submit) {
     const stmt = db.prepare(`
     UPDATE USERS
     SET password=?
     WHERE user_id=?
     `);
 
-    const _ = stmt.run(data.password, userId);
+    const _ = stmt.run(data.submit, userId);
+    res.status(200).json({ message: "changed" });
+  }
+  else {
+    res.status(401).json({message: "failed"});
   }
 }
 
