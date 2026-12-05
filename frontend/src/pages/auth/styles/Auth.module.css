@@ -1,19 +1,24 @@
-.registerHeader {
+/* Auth page header */
+
+.header {
   margin: 10px;
   display: flex;
   justify-content: space-around;
   align-items: center;
 }
 
-.logo {
+.headerLogo {
+  cursor: pointer;
   font-size: 30px;
 }
 
-.close {
+.headerBackToMain {
   font-size: 20px;
 }
 
-.closeLink {
+.headerHomeLink {
+  text-decoration: none;
+  color: black;
   cursor: pointer;
   transition: 0.3s;
 
@@ -22,26 +27,19 @@
   }
 }
 
-.mainBlock {
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  height: 80vh;
-  gap: 15px;
-}
+/* Form header */
 
-.title {
+.formTitle {
   font-size: 35px;
 }
 
-.login {
+.formChangeMode {
   font-size: 15px;
   font-weight: 300;
 }
 
-.loginLink {
+.formChangeModeLink {
+  color: black;
   text-decoration: underline;
   transition: 0.3s;
 
@@ -51,13 +49,15 @@
   }
 }
 
-.registerForm {
+/* Form block */
+
+.form {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-.formInputEmail {
+.formInput {
   width: 210px;
   height: 45px;
   border-radius: 30px;
@@ -67,17 +67,7 @@
   color: black;
 }
 
-.formInputPassword {
-  width: 210px;
-  height: 45px;
-  border-radius: 30px;
-  border: 2px solid rgb(241, 241, 241);
-  background-color: rgb(241, 241, 241);
-  text-align: center;
-  color: black;
-}
-
-.registerButton {
+.formSubmitButton {
   font-size: 17px;
   margin-top: 5px;
   width: 210px;
@@ -92,4 +82,16 @@
   &:hover {
     color: var(--hover-color);
   }
+}
+
+/* Main block */
+
+.main {
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  height: 80vh;
+  gap: 15px;
 }
