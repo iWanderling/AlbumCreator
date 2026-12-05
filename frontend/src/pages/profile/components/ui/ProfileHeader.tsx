@@ -1,5 +1,5 @@
-import styles from "./ProfileHeader.module.css"
-import { useNavigate } from "react-router-dom"
+import styles from "../../styles/ProfileHeader.module.css";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 export default function ProfileHeader() {

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { ShowMessage, createMessage, type MessageType } from "../../../components/ShowMessage/ShowMessage";
 import styles from "./Settings.module.css"
 import { useNavigate } from "react-router-dom";
+import { editProfileApi } from "../api/profileApi";
 
 interface UserSettings {
   email: string,
@@ -9,7 +10,7 @@ interface UserSettings {
   surname: string | null
 };
 
-function PersonalData({ user }: { user: UserSettings }) {
+function ChangeProfileForm({ user }: { user: UserSettings }) {
   const [email, setEmail] = useState<string>();
   const [name, setName] = useState<string>();
   const [surname, setSurname] = useState<string>();
@@ -25,27 +26,20 @@ function PersonalData({ user }: { user: UserSettings }) {
   }, [user]);
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-
     e.preventDefault();
+
     const formData = new FormData(e.target);
+    const email = formData.get("email");
+    const name = formData.get("name");
+    const surname = formData.get("surname");
 
-    const payload = {
-      email: formData.get("email"),
-      name: formData.get("name"),
-      surname: formData.get("surname")
-    };
+    if (typeof email === "string" && typeof name === "string" && typeof surname === "string") {
+      const payload = { email, name, surname };
+      const res = await editProfileApi.changeProfile(payload);
 
-    const res = await fetch("/api/settings/profile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(payload)
-    });
-
-    const data = await res.json();
-
-    if (data) setMessage(createMessage("Данные изменены!"));
-    else setMessage(createMessage("Что-то пошло не так!"));
+      if (res.ok) setMessage(createMessage("Данные изменены!"));
+      else setMessage(createMessage("Что-то пошло не так!"));
+    }
   }
 
   return (
@@ -69,28 +63,24 @@ function PersonalData({ user }: { user: UserSettings }) {
   )
 }
 
-function ChangePassword() {
+function ChangePasswordForm() {
   const [message, setMessage] = useState<MessageType | null>();
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     const formData = new FormData(e.target);
+    const previous = formData.get("previous")
+    const changed = formData.get("new")
+    const submit = formData.get("submit-new")
 
-    const payload = {
-      previous: formData.get("previous"),
-      new: formData.get("new"),
-      submit: formData.get("submit-new")
-    };
+    if (typeof previous === "string" && typeof changed === "string" && typeof submit === "string") {
+      const payload = { previous, new: changed, submit };
+      const res = await editProfileApi.changePassword(payload);
 
-    const res = await fetch("/api/settings/password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(payload)
-    });
-
-    if (res.ok) setMessage(createMessage("Пароль изменён!"));
-    else setMessage(createMessage("Не удалось изменить пароль!"));
+      if (res.ok) setMessage(createMessage("Пароль изменён!"));
+      else setMessage(createMessage("Не удалось изменить пароль!"));
+    }
   };
 
   return (
@@ -115,61 +105,6 @@ function ChangePassword() {
   )
 }
 
-function Avatar() {
-
-  const [image, setImage] = useState<string>();
-  const inputfRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const downloadAvatar = async () => {
-      const res = await fetch("/api/settings/avatar", {
-        method: "GET",
-        credentials: "include"
-      });
-
-      if (res.ok) {
-        setImage(res.url);
-      }
-    }
-    downloadAvatar();
-  }, [image]);
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = Array.from(e.target.files || [])[0];
-    if (!file) return;
-
-    const formData = new FormData();
-    formData.append('image', file);
-
-    const res = await fetch('/api/settings/avatar', {
-      method: 'POST',
-      body: formData,
-      credentials: "include"
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      setImage(data.avatarSrc);
-    }
-  }
-
-  return (
-    <>
-      <form className={styles.avatarBlock} onSubmit={(e) => e.preventDefault()}>
-        <img className={styles.avatar} src={image} />
-        <input
-          ref={inputfRef}
-          onChange={handleFileChange}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden />
-        <button className={styles.avatarButton} onClick={() => { inputfRef.current?.click() }}>Загрузить фото</button>
-      </form>
-    </>
-  )
-}
-
 export default function Settings() {
 
   const navigate = useNavigate();
@@ -177,32 +112,19 @@ export default function Settings() {
   const [user, setUser] = useState<UserSettings | null>();
 
   const handleLogout = async () => {
-    const res = await fetch("/api/logout", {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include"
-    });
-
-    const data: any = await res.json();
-    if (res.ok && data.success) {
+    const res = await editProfileApi.logout();
+    if (res.ok) {
       setUser(null);
-      navigate("/login");
+      navigate("/login", { replace: true });
     }
   }
 
   useEffect(() => {
     const downloadProfile = async () => {
-      const res = await fetch("/api/profile", {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include'
-      });
-
-      if (!res.ok) return;
+      const res = await editProfileApi.getProfile();
       const data = await res.json();
-      if (data) setUser(data);
+      if (res.ok && data) setUser(data);
     }
-
     downloadProfile();
   }, []);
 
@@ -216,8 +138,8 @@ export default function Settings() {
             <li className={styles.navItem}><a className={styles.navLink} onClick={() => setActiveSettings(true)}>Личные данные</a></li>
             <li className={styles.navItem}><a className={styles.navLink} onClick={() => setActiveSettings(false)}>Сменить пароль</a></li>
           </ul>
-          {!activeSettings && <ChangePassword />}
-          {activeSettings && <PersonalData user={user} />}
+          {!activeSettings && <ChangePasswordForm />}
+          {activeSettings && <ChangeProfileForm user={user} />}
         </div>
       </main>
     </>
