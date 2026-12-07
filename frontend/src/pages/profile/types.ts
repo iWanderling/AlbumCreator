@@ -9,3 +9,9 @@ export interface ChangePasswordPayload {
   new: string,
   submit: string
 }
+
+export interface UserSettings {
+  email: string,
+  name: string,
+  surname: string | null
+};

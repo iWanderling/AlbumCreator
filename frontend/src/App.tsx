@@ -9,14 +9,14 @@ import ProfileLayout from './layouts/ProfileLayout'
 import Main from './pages/basic/Main/Main'
 import Error from "./pages/basic/Error/Error"
 import Album from "./pages/community/Album/Album"
-import Settings from "./pages/profile/Settings/Settings"
+import Settings from "./pages/profile/pages/Settings"
 import Profile from "./pages/community/Profile/Profile"
 import Login from './pages/auth/Login/Login'
 import Register from './pages/auth/Register/Register'
-import Sites from './pages/profile/Sites/Sites'
-import MyAlbums from './pages/profile/MyAlbums/MyAlbums'
-import Galleries from './pages/profile/Galleries/Galleries'
-import EditAlbums from "./pages/profile/EditAlbums/EditAlbums"
+import Sites from './pages/profile/pages/Sites'
+import MyAlbums from './pages/profile/pages/MyAlbums'
+import Galleries from './pages/profile/pages/Galleries'
+import EditAlbums from "./pages/profile/pages/EditAlbums"
 
 const router = createBrowserRouter(
   createRoutesFromElements(

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
-import { editProfileApi } from "../../api/profileApi";
-import styles from "./Settings.module.css"
+import { editProfileApi } from "@/pages/profile/api/profileApi";
+import styles from "@/pages/profile/styles/Profile.module.css";
 
 function useAvatar() {
   const [image, setImage] = useState<string>();
@@ -39,17 +39,15 @@ export function AvatarUpload() {
   }
 
   return (
-    <>
-      <div className={styles.avatar}>
-        <img className={styles.avatarImg} src={image} />
-        <input
-          ref={inputFileRef}
-          onChange={handleFileChange}
-          type="file"
-          accept="image/*"
-          hidden />
-        <button type="button" className={styles.avatarDownloadButton} onClick={() => { inputFileRef.current?.click() }}>Загрузить фото</button>
-      </div >
-    </>
+    <div className={styles.avatar}>
+      <img className={styles.avatarImg} src={image} alt="Аватар пользователя" />
+      <input
+        ref={inputFileRef}
+        onChange={handleFileChange}
+        type="file"
+        accept="image/*"
+        hidden />
+      <button type="button" className={styles.avatarDownloadButton} onClick={() => { inputFileRef.current?.click() }}>Загрузить фото</button>
+    </div >
   )
 }
