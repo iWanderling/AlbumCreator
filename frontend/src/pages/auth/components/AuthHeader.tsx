@@ -5,7 +5,11 @@ export function AuthHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.headerLogo}>Album Creator</div>
-      <div className={styles.headerBackToMain}><Link className={styles.headerHomeLink} to="/">На главную</Link></div>
+      <div className={styles.headerBackToMain}>
+        <Link className={styles.headerHomeLink} to="/">
+          На главную
+        </Link>
+      </div>
     </header >
   )
 }
