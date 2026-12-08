@@ -1,24 +1,22 @@
 import { useState, useEffect } from "react"
-import styles from "./Sites.module.css"
 import { useNavigate } from "react-router-dom";
+import styles from "@/pages/profile/styles/Profile.module.css";
+import { registeredApi } from "../api/registeredApi";
 
-interface User {
+interface RegisteredUser {
   user_id: number,
   name: string,
   surname: string,
   avatar: string
 }
 
-export default function Sites() {
-  const [users, setUsers] = useState<User[]>([]);
+function useDownload() {
+  const [users, setUsers] = useState<RegisteredUser[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
     const downloadUsers = async () => {
-      const res = await fetch("/api/share/users", {
-        method: "GET",
-        headers: { "Content-Type": "application/json" }
-      });
+      const res = await registeredApi.downloadProfiles();
 
       const data = await res.json();
       if (res.ok && data) {
@@ -32,13 +30,19 @@ export default function Sites() {
     navigate(`/share/profiles/${userId}`)
   }
 
+  return { users, shareProfile };
+}
+
+export default function Registered() {
+  const { users, shareProfile } = useDownload();
+
   return (users &&
     <main className={styles.main}>
       <h2 className={styles.mainTitle}>Зарегистрированные пользователи</h2>
       <div className={styles.usersBlock}>
         {users && users.map((user, index) => (
           <div className={styles.userCard} key={index} onClick={() => shareProfile(user.user_id)}>
-            <img className={styles.userCardImage} src={user.avatar} />
+            <img className={styles.userCardImage} src={user.avatar} alt="profile" />
             <div className={styles.userCardName}>{user.name} {user.surname}</div>
           </div>
         ))}

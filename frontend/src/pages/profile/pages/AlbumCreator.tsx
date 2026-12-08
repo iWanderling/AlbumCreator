@@ -1,26 +1,22 @@
-import { useRef, useState } from "react"
+import { useRef, useState, useEffect } from "react"
 import styles from "./Galleries.module.css"
 import { useNavigate } from "react-router-dom";
+import { albumsApi } from "../api/albumsApi";
 
-export default function Galleries() {
+function useAlbumCreator() {
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
   const [images, setImages] = useState<File[]>([]);
   const [imagesUrl, setImagesUrl] = useState<string[]>();
-  const navigate = useNavigate();
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleDownloadImages = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files: File[] = Array.from(e.target.files || []);
-    if (!files.length) return;
-
-    const imagesUrl: string[] = [];
-    files.forEach((file: File) => {
-      imagesUrl.push(URL.createObjectURL(file));
-    });
-
-    setImages(files);
-    setImagesUrl(imagesUrl);
-  }
+  useEffect(() => {
+    return () => {
+      if (imagesUrl) {
+        imagesUrl.forEach((url) => URL.revokeObjectURL(url));
+      }
+    };
+  }, [imagesUrl]);
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -36,14 +32,29 @@ export default function Galleries() {
       });
     }
 
-    const res = await fetch('/api/albums/create', {
-      method: 'POST',
-      body: formData,
-      credentials: 'include',
-    });
-
+    const res = await albumsApi.createAlbum(formData);
     if (res.ok) navigate("/profile/albums");
   }
+
+  const handleDownloadImages = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files: File[] = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    const imagesUrl: string[] = [];
+    files.forEach((file: File) => {
+      imagesUrl.push(URL.createObjectURL(file));
+    });
+
+    setImages(files);
+    setImagesUrl(imagesUrl);
+  }
+
+  return { images, imagesUrl, inputRef, handleSubmit, handleDownloadImages };
+}
+
+export function AlbumCreator() {
+
+  const { imagesUrl, inputRef, handleSubmit, handleDownloadImages } = useAlbumCreator();
 
   return (
     <>
@@ -71,16 +82,24 @@ export default function Galleries() {
               type="file"
               accept="image/*"
               multiple
-              hidden />
+              hidden
+            />
             <button
-              className={styles.submitButton} type="button"
-              onClick={() => inputRef.current?.click()}>
+              className={styles.submitButton}
+              type="button"
+              onClick={() => inputRef.current?.click()}
+            >
               Загрузить изображения
             </button>
           </form>
           <div className={styles.albumImages}>
             {imagesUrl && imagesUrl.map((image, index) => (
-              <img className={styles.image} key={index} src={image} />
+              <img
+                className={styles.image}
+                key={index}
+                src={image}
+                alt="temp-image"
+              />
             ))}
           </div>
         </div>

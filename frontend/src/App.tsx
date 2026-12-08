@@ -13,10 +13,10 @@ import Settings from "./pages/profile/pages/Settings"
 import Profile from "./pages/community/Profile/Profile"
 import Login from './pages/auth/Login/Login'
 import Register from './pages/auth/Register/Register'
-import Sites from './pages/profile/pages/Sites'
-import MyAlbums from './pages/profile/pages/MyAlbums'
-import Galleries from './pages/profile/pages/Galleries'
-import EditAlbums from "./pages/profile/pages/EditAlbums"
+import Registered from './pages/profile/pages/Registered'
+import Albums from './pages/profile/pages/AlbumsViewer'
+import AlbumCreator from './pages/profile/pages/AlbumCreator'
+import EditAlbums from "./pages/profile/pages/AlbumEditor"
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -28,9 +28,9 @@ const router = createBrowserRouter(
       </Route>
       <Route path="profile" element={<ProfileLayout />}>
         <Route path="settings" element={<Settings />} />
-        <Route path="sites" element={<Sites />} />
-        <Route path="galleries" element={<Galleries />} />
-        <Route path="albums" element={<MyAlbums />} />
+        <Route path="sites" element={<Registered />} />
+        <Route path="galleries" element={<AlbumCreator />} />
+        <Route path="albums" element={<Albums />} />
         <Route path="albums/:album_id" element={<EditAlbums />} />
       </Route>
       <Route path="login" element={<Login />}></Route>
