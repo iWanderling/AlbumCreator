@@ -1,6 +1,6 @@
 import styles from "./Main.module.css"
 
-export default function Main() {
+export function Main() {
 
   return (
     <main>

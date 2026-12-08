@@ -6,8 +6,7 @@ import Root from "./layouts/Root"
 import ProfileLayout from './layouts/ProfileLayout'
 
 // Pages
-import Main from './pages/basic/Main/Main'
-import Error from "./pages/basic/Error/Error"
+import { Main, Error } from './pages/base'
 import Album from "./pages/community/Album/Album"
 import Settings from "./pages/profilesettings/Settings/Settings"
 import Profile from "./pages/community/Profile/Profile"
