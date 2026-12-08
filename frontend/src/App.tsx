@@ -8,9 +8,8 @@ import ProfileLayout from './layouts/ProfileLayout'
 // Pages
 import Main from './pages/basic/Main/Main'
 import Error from "./pages/basic/Error/Error"
-import Album from "./pages/community/Album/Album"
+import { AlbumSharer, ProfileSharer } from './pages/share';
 import Settings from "./pages/profilesettings/Settings/Settings"
-import Profile from "./pages/community/Profile/Profile"
 import Login from './pages/auth/Login/Login'
 import Register from './pages/auth/Register/Register'
 import Sites from './pages/profilesettings/Sites/Sites'
@@ -23,8 +22,8 @@ const router = createBrowserRouter(
     <>
       <Route path="/" element={<Root />} errorElement={<Error />}>
         <Route index path="/" element={<Main />} />
-        <Route path="share/albums/:album_id" element={<Album />} />
-        <Route path="share/profiles/:profile_id" element={<Profile />} />
+        <Route path="share/albums/:album_id" element={<AlbumSharer />} />
+        <Route path="share/profiles/:profile_id" element={<ProfileSharer />} />
       </Route>
       <Route path="profile" element={<ProfileLayout />}>
         <Route path="settings" element={<Settings />} />
