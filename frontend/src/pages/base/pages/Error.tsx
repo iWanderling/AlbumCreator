@@ -10,11 +10,11 @@ export function Error() {
   return (
     <>
       <Header />
-      <div className={styles.error}>
-        <div className={styles.errorMessage}>
+      <div className={styles.content}>
+        <div className={styles.text}>
           Такой страницы не существует
         </div>
-        <button className={styles.mainButton} onClick={() => { navigate('/') }}>
+        <button className={styles.button} onClick={() => { navigate('/') }}>
           Вернуться на главную
         </button>
       </div>

@@ -4,7 +4,7 @@ export function Main() {
 
   return (
     <main>
-      <div className={styles.mainTitle}>Главная</div>
+      <div className={styles.title}>Главная</div>
     </main>
   )
 }
