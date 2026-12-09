@@ -1,9 +1,9 @@
 import styles from "@/pages/profile/styles/ProfileHeader.module.css";
-import { editProfileApi } from "@/pages/profile/api/profileApi";
+import { editProfileApi } from "@/modules/profile/api/profileApi";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
-export default function ProfileHeader() {
+export function ProfileHeader() {
   const navigate = useNavigate();
   const [image, setImage] = useState<string>();
 

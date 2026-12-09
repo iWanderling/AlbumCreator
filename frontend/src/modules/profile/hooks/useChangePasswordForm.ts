@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { editProfileApi } from "@/pages/profile/api/profileApi";
+import { editProfileApi } from "@/modules/profile/api/profileApi";
 import { createMessage, type MessageType } from "@/components/ShowMessage/ShowMessage";
 
 export function useChangePasswordForm() {

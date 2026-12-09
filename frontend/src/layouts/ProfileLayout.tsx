@@ -1,18 +1,15 @@
-import ProfileHeader from "../pages/profile/components/ui/ProfileHeader"
-import { Outlet, useNavigate } from 'react-router-dom'
+import { ProfileHeader } from "../components/Headers/ProfileHeader";
+import { Outlet, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from "react";
+import { editProfileApi } from "@/modules/profile/api/profileApi";
 
-export default function ProfileLayout() {
+export function ProfileLayout() {
   const navigate = useNavigate();
   const [access, setAccess] = useState<boolean>(false);
 
   useEffect(() => {
     const downloadProfile = async () => {
-      const res = await fetch("/api/profile", {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include'
-      });
+      const res = await editProfileApi.getProfile();
 
       if (!res.ok) {
         setAccess(false);

@@ -1,7 +1,7 @@
 import styles from "./Error.module.css"
 import { useNavigate } from "react-router-dom"
-import Header from '../../../components/Header/Header'
-import Footer from '../../../components/Footer/Footer'
+import Header from '../../../components/Headers/MainHeader'
+import Footer from '../../../components/Footers/MainFooter'
 
 export function Error() {
 

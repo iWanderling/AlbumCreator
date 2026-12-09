@@ -1,4 +1,4 @@
-import { useAvatarUpload } from "@/pages/profile/hooks/useAvatarUpload";
+import { useAvatarUpload } from "@/modules/profile/hooks/useAvatarUpload";
 import styles from "@/pages/profile/styles/ProfileSettings.module.css";
 
 export function AvatarUpload() {

@@ -1,4 +1,4 @@
-import { useChangePasswordForm } from "@/pages/profile/hooks/useChangePasswordForm";
+import { useChangePasswordForm } from "@/modules/profile/hooks/useChangePasswordForm";
 import styles from "@/pages/profile/styles/ProfileSettings.module.css";
 import { ShowMessage } from "@/components/ShowMessage/ShowMessage";
 

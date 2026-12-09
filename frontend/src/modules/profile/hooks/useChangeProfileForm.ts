@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
-import { editProfileApi } from "@/pages/profile/api/profileApi";
+import { editProfileApi } from "@/modules/profile/api/profileApi";
 import { createMessage, type MessageType } from "@/components/ShowMessage/ShowMessage";
-import type { UserSettings } from "@/pages/profile/types";
+import type { UserSettings } from "@/modules/profile/types";
 
 export function useChangeProfileForm(user: UserSettings) {
   const [profile, setProfile] = useState<UserSettings>();

@@ -1,15 +1,15 @@
 // Imports
-import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom'
+import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom';
 
 // Layouts
-import Root from "./layouts/Root"
-import ProfileLayout from './layouts/ProfileLayout'
+import { Root } from "./layouts/RootLayout";
+import { ProfileLayout } from './layouts/ProfileLayout';
 
 // Pages
-import { Login, Register } from "./pages/auth";
-import { AlbumCreator, AlbumsViewer, AlbumEditor, RegisteredProfiles, ProfileSettings } from './pages/profile';
-import { AlbumSharer, ProfileSharer } from './pages/share';
-import { Main, Error } from './pages/base'
+import { Main, Error } from './modules/base';
+import { Login, Register } from "./modules/auth";
+import { AlbumSharer, ProfileSharer } from './modules/share';
+import { AlbumCreator, AlbumsViewer, AlbumEditor, RegisteredProfiles, ProfileSettings } from './modules/profile';
 
 const router = createBrowserRouter(
   createRoutesFromElements(

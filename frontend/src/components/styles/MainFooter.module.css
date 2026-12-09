@@ -4,11 +4,11 @@ footer {
   color: white;
 }
 
-.footerMain {
+.main {
   font-size: 30px;
   text-align: center;
 }
 
-.footerBottom {
+.bottom {
   display: flex;
 }

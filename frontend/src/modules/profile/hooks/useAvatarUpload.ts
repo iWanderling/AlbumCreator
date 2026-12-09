@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { editProfileApi } from "@/pages/profile/api/profileApi";
+import { editProfileApi } from "@/modules/profile/api/profileApi";
 
 export function useAvatarUpload() {
   const [image, setImage] = useState<string>();

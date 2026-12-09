@@ -3,7 +3,7 @@ header {
   padding: 15px;
 }
 
-.headerContent {
+.content {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -15,13 +15,13 @@ header {
   cursor: pointer;
 }
 
-.headerNav {
+.nav {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
 }
 
-.navMenu {
+.menu {
   list-style: none;
   display: flex;
   flex-direction: row;
@@ -29,11 +29,11 @@ header {
   gap: 30px;
 }
 
-.menuItem {
+.item {
   cursor: pointer;
 }
 
-.menuLink {
+.link {
   transition: 0.3s;
 
   &:hover {

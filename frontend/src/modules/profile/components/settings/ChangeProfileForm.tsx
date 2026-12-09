@@ -1,7 +1,7 @@
-import { useChangeProfileForm } from "@/pages/profile/hooks/useChangeProfileForm";
+import { useChangeProfileForm } from "@/modules/profile/hooks/useChangeProfileForm";
 import styles from "@/pages/profile/styles/ProfileSettings.module.css";
 import { ShowMessage } from "@/components/ShowMessage/ShowMessage";
-import type { UserSettings } from "@/pages/profile/types";
+import type { UserSettings } from "@/modules/profile/types";
 
 export function ChangeProfileForm({ user }: { user: UserSettings }) {
   const { profile, message, handleSubmitChanges } = useChangeProfileForm(user);

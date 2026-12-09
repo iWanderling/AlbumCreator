@@ -1,4 +1,4 @@
-import styles from "./ShowMessage.module.css";
+import styles from "../styles/ShowMessage.module.css";
 import { useState, useRef, useEffect } from "react";
 
 export interface MessageType {
