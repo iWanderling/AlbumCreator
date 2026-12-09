@@ -6,11 +6,10 @@ import Root from "./layouts/Root"
 import ProfileLayout from './layouts/ProfileLayout'
 
 // Pages
-import Main from './pages/basic/Main/Main'
-import Error from "./pages/basic/Error/Error"
 import { Login, Register } from "./pages/auth";
 import { AlbumCreator, AlbumsViewer, AlbumEditor, RegisteredProfiles, ProfileSettings } from './pages/profile';
 import { AlbumSharer, ProfileSharer } from './pages/share';
+import { Main, Error } from './pages/base'
 
 const router = createBrowserRouter(
   createRoutesFromElements(
