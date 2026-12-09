@@ -15,7 +15,7 @@
   font-size: 30px;
 }
 
-.formData {
+.form {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -23,13 +23,13 @@
   gap: 20px;
 }
 
-.formBlock {
+.section {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-.formDataInput {
+.input {
   border: 1px solid var(--hover-color);
   width: 380px;
   height: 50px;
@@ -51,7 +51,7 @@
   }
 }
 
-.albumImages {
+.images {
   column-count: 3;
   column-gap: 5px;
 }

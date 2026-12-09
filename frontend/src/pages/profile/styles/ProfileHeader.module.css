@@ -1,11 +1,11 @@
-.profileHeader {
+.header {
   font-weight: 500;
   padding: 15px;
   background-color: black;
   color: white;
 }
 
-.headerContent {
+.content {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -13,7 +13,12 @@
   padding: 0 50px;
 }
 
-.headerNav {
+.logo {
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -21,9 +26,9 @@
   gap: 15px;
 }
 
-.navItem {}
+.item {}
 
-.navLink {
+.link {
   cursor: pointer;
   transition: 0.3s;
 
@@ -32,7 +37,7 @@
   }
 }
 
-.profileSettingsButton {
+.button {
   width: 30px;
   height: 30px;
   border: 0;
@@ -42,9 +47,4 @@
   &:hover {
     background-color: var(--hover-color);
   }
-}
-
-.logo {
-  font-size: 20px;
-  cursor: pointer;
 }

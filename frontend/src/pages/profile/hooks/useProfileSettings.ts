@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { editProfileApi } from "../api/profileApi";
 import type { UserSettings } from "../types";
 
-export function useProfile() {
+export function useProfileSettings() {
   const navigate = useNavigate();
   const [user, setUser] = useState<UserSettings | null>();
   const [activeSettings, setActiveSettings] = useState<boolean>(true);

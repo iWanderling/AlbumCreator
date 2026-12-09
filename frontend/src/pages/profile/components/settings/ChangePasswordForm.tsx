@@ -1,55 +1,39 @@
-import { useState } from "react"
-import { editProfileApi } from "@/pages/profile/api/profileApi";
-import styles from "@/pages/profile/styles/Profile.module.css";
-import { ShowMessage, createMessage, type MessageType } from "@/components/ShowMessage/ShowMessage";
-
-function useChangePassword() {
-  const [message, setMessage] = useState<MessageType | null>();
-
-  const changePassword = async (formData: FormData) => {
-    const previous = formData.get("previous");
-    const changed = formData.get("new");
-    const submit = formData.get("submit-new");
-
-    if (typeof previous === "string" && typeof changed === "string" && typeof submit === "string") {
-      const payload = { previous, new: changed, submit };
-      const res = await editProfileApi.changePassword(payload);
-
-      if (res.ok) setMessage(createMessage("Пароль изменён!"));
-      else setMessage(createMessage("Не удалось изменить пароль!"));
-    }
-  }
-
-  return { message, changePassword };
-}
+import { useChangePasswordForm } from "@/pages/profile/hooks/useChangePasswordForm";
+import styles from "@/pages/profile/styles/ProfileSettings.module.css";
+import { ShowMessage } from "@/components/ShowMessage/ShowMessage";
 
 export function ChangePasswordForm() {
-  const { message, changePassword } = useChangePassword();
-
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    changePassword(formData);
-  };
+  const { message, handleSubmit } = useChangePasswordForm();
 
   return (
-    <>
-      <form className={styles.formData} onSubmit={handleSubmit} >
-        <div className={styles.formBlock}>
-          <label className={styles.formLabel}>Ваш старый пароль</label>
-          <input className={styles.formPasswordInput} type="password" name="previous" />
-        </div>
-        <div className={styles.formBlock}>
-          <label className={styles.formLabel}>Ваш новый пароль</label>
-          <input className={styles.formPasswordInput} type="password" name="new" />
-        </div>
-        <div className={styles.formBlock}>
-          <label className={styles.formLabel}>Повторите новый пароль</label>
-          <input className={styles.formPasswordInput} type="password" name="submit-new" />
-        </div>
-        <button className={styles.submitButton} type="submit">Сохранить изменения</button>
-        {message && <ShowMessage msg={message} />}
-      </form>
-    </>
+    <form
+      className={styles.form}
+      onSubmit={handleSubmit}
+    >
+      <div className={styles.section}>
+        <label className={styles.label}>Ваш старый пароль</label>
+        <input className={styles.input}
+          type="password"
+          name="previous"
+        />
+      </div>
+      <div className={styles.section}>
+        <label className={styles.label}>Ваш новый пароль</label>
+        <input
+          className={styles.input}
+          type="password"
+          name="new"
+        />
+      </div>
+      <div className={styles.section}>
+        <label className={styles.label}>Повторите новый пароль</label>
+        <input
+          className={styles.input}
+          type="password"
+          name="submit-new" />
+      </div>
+      <button className={styles.submitPasswordButton} type="submit">Сохранить изменения</button>
+      {message && <ShowMessage msg={message} />}
+    </form>
   )
 }

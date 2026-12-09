@@ -1,37 +1,46 @@
-import styles from "../../styles/ProfileHeader.module.css";
+import styles from "@/pages/profile/styles/ProfileHeader.module.css";
+import { editProfileApi } from "@/pages/profile/api/profileApi";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 export default function ProfileHeader() {
-
   const navigate = useNavigate();
   const [image, setImage] = useState<string>();
 
   useEffect(() => {
     const downloadAvatar = async () => {
-      const res = await fetch("/api/settings/avatar", {
-        method: "GET",
-        credentials: "include"
-      });
-
-      if (res.ok) {
-        setImage(res.url);
-      }
+      const res = await editProfileApi.getAvatar();
+      if (res.ok) setImage(res.url);
     }
     downloadAvatar();
   }, [image]);
 
   return (
     <>
-      <header className={styles.profileHeader}>
-        <div className={styles.headerContent}>
-          <div className={styles.logo} onClick={() => navigate("/profile")}>Album Creator</div>
-          <ul className={styles.headerNav}>
-            <li className={styles.navItem}><a className={styles.navLink} onClick={() => navigate("sites")}>Сеть</a></li>
-            <li className={styles.navItem}><a className={styles.navLink} onClick={() => navigate("galleries")}>Создать</a></li>
-            <li className={styles.navItem}><a className={styles.navLink} onClick={() => navigate("albums")}>Альбомы</a></li>
-            <li className={styles.profileSettings}>
-              <img className={styles.profileSettingsButton} src={image} onClick={() => navigate("settings")}></img>
+      <header className={styles.header}>
+        <div className={styles.content}>
+          <div
+            className={styles.logo}
+            onClick={() => navigate("/profile")}
+          >
+            Album Creator
+          </div>
+          <ul className={styles.nav}>
+            <li className={styles.item}>
+              <a className={styles.link} onClick={() => navigate("sites")}>Сеть</a>
+            </li>
+            <li className={styles.item}>
+              <a className={styles.link} onClick={() => navigate("galleries")}>Создать</a>
+            </li>
+            <li className={styles.item}>
+              <a className={styles.link} onClick={() => navigate("albums")}>Альбомы</a>
+            </li>
+            <li className={styles.item}>
+              <img
+                className={styles.button}
+                src={image}
+                onClick={() => navigate("settings")}
+              />
             </li>
           </ul>
         </div>

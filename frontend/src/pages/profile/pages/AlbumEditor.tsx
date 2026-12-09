@@ -1,4 +1,4 @@
-import styles from "./EditAlbums.module.css"
+import styles from "../styles/AlbumsEditor.module.css";
 import { useAlbumEditor } from "../hooks/useAlbumEditor";
 
 export function AlbumEditor() {
@@ -9,10 +9,10 @@ export function AlbumEditor() {
   return (
     <main className={styles.main}>
       <h2 className={styles.title}>{title}</h2>
-      <form onSubmit={handleSubmit} className={styles.formData}>
-        <div className={styles.formBlock}>
+      <form onSubmit={handleSubmit} className={styles.form}>
+        <div className={styles.section}>
           <input
-            className={styles.formDataInput}
+            className={styles.input}
             type="text"
             name="title"
             required
@@ -45,7 +45,7 @@ export function AlbumEditor() {
       <div className={styles.images}>
         {album.map((image, index) => (
           <img
-            className={styles.albumImg}
+            className={styles.image}
             key={index}
             src={image.source}
             onClick={() => deleteImage(image.imageId)}
@@ -57,7 +57,7 @@ export function AlbumEditor() {
       <div className={styles.images}>
         {tempImagesUrl && tempImagesUrl.map((image, index) => (
           <img
-            className={styles.albumImg}
+            className={styles.image}
             key={index}
             src={image}
             alt="image"

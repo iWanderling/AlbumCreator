@@ -50,12 +50,3 @@ export const editProfileApi = {
     });
   }
 }
-
-export const createAlbumApi = {
-
-}
-
-export const editAlbumsApi = {
-
-}
-
