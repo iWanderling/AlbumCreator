@@ -3,18 +3,18 @@
   font-size: 24px;
 }
 
-.mainTitle {
+.title {
   margin: 60px 0;
   text-align: center;
 }
 
-.usersBlock {
+.users {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 20px;
 }
 
-.userCard {
+.card {
   display: flex;
   align-items: center;
   flex-direction: column;
@@ -22,10 +22,12 @@
   cursor: pointer;
 }
 
-.userCardImage {
+.image {
   width: 160px;
   height: 160px;
   border-radius: 120px;
   background-color: var(--hover-color);
   object-fit: cover;
 }
+
+.name {}

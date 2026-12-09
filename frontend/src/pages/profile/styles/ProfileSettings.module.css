@@ -1,4 +1,6 @@
-.mainBlock {
+/* Profile Settings page */
+
+.main {
   margin: auto;
   display: flex;
   justify-content: center;
@@ -8,7 +10,7 @@
   margin: 70px 0;
 }
 
-.settingsBlock {
+.content {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -16,14 +18,35 @@
   gap: 30px;
 }
 
-.avatarBlock {
+.nav {
+  display: flex;
+  flex-direction: row;
+  list-style: none;
+  font-size: 23px;
+  gap: 25px;
+}
+
+.item {}
+
+.link {
+  transition: 0.3s;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--hover-color);
+  }
+}
+
+/* Avatar Upload component */
+
+.avatar {
   display: flex;
   align-items: center;
   flex-direction: column;
   gap: 20px;
 }
 
-.avatar {
+.img {
   width: 160px;
   height: 160px;
   border-radius: 120px;
@@ -31,7 +54,7 @@
   object-fit: cover;
 }
 
-.avatarButton {
+.downloadImageButton {
   width: 160px;
   height: 40px;
   border: 0;
@@ -46,28 +69,9 @@
   }
 }
 
-.navBlock {
-  display: flex;
-  flex-direction: row;
-  list-style: none;
-  font-size: 23px;
-  gap: 25px;
-}
+/* Change Form components */
 
-.navItem {
-
-}
-
-.navLink {
-  transition: 0.3s;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--hover-color);
-  }
-}
-
-.formData {
+.form {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -75,20 +79,13 @@
   gap: 30px;
 }
 
-.formBlock {
+.section {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-.formFullName {
-  display: flex;
-  flex-direction: row;
-  width: 380px;
-  gap: 1px;
-}
-
-.formDataInput, .formPasswordInput {
+.input {
   border: 1px solid var(--hover-color);
   width: 380px;
   height: 50px;
@@ -108,4 +105,13 @@
     color: var(--hover-color);
     cursor: pointer;
   }
+}
+
+/* Change Profile Form component */
+
+.fullNameSection {
+  display: flex;
+  flex-direction: row;
+  width: 380px;
+  gap: 1px;
 }

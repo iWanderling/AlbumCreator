@@ -9,7 +9,7 @@ import ProfileLayout from './layouts/ProfileLayout'
 import Main from './pages/basic/Main/Main'
 import Error from "./pages/basic/Error/Error"
 import Album from "./pages/community/Album/Album"
-import Settings from "./pages/profilesettings/Settings/Settings"
+import Settings from "./pages/profile/pages/ProfileSettings"
 import Profile from "./pages/community/Profile/Profile"
 import { Login, Register } from "./pages/auth/";
 import Sites from './pages/profilesettings/Sites/Sites'
@@ -27,9 +27,9 @@ const router = createBrowserRouter(
       </Route>
       <Route path="profile" element={<ProfileLayout />}>
         <Route path="settings" element={<Settings />} />
-        <Route path="sites" element={<Sites />} />
-        <Route path="galleries" element={<Galleries />} />
-        <Route path="albums" element={<MyAlbums />} />
+        <Route path="sites" element={<RegisteredProfiles />} />
+        <Route path="galleries" element={<AlbumCreator />} />
+        <Route path="albums" element={<Albums />} />
         <Route path="albums/:album_id" element={<EditAlbums />} />
       </Route>
       <Route path="login" element={<Login />}></Route>

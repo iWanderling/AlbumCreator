@@ -1,4 +1,4 @@
-import ProfileHeader from "../components/ProfileHeader/ProfileHeader"
+import ProfileHeader from "../pages/profile/components/ui/ProfileHeader"
 import { Outlet, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from "react";
 

@@ -10,7 +10,7 @@
   margin-bottom: 15px;
 }
 
-.formData {
+.form {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -19,13 +19,13 @@
   margin-bottom: 50px;
 }
 
-.formBlock {
+.section {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-.formDataInput {
+.input {
   border: 1px solid var(--hover-color);
   width: 380px;
   height: 50px;
@@ -47,7 +47,7 @@
   }
 }
 
-.albumImg {
+.image {
   height: 400px;
   width: 400px;
   border-radius: 20px;

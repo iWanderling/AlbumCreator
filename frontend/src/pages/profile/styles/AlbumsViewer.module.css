@@ -5,18 +5,18 @@
   flex-direction: column;
 }
 
-.title {
+.mainTitle {
   font-size: 30px;
   margin-bottom: 15px;
 }
 
-.profileAlbums {
+.albums {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
 }
 
-.albumBlock {
+.section {
   display: flex;
   align-items: center;
   flex-direction: column;
@@ -39,7 +39,7 @@
   transition: 0.6s;
 }
 
-.albumImg {
+.albumCover {
   height: 400px;
   width: 400px;
   border-radius: 20px;
