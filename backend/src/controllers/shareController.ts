@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import db from "../db/database.js";
+import { db } from "../db/database.js";
 
 export function showAlbum(req: Request, res: Response) {
   const albumId = req.params.album_id;

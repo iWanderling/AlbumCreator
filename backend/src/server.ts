@@ -1,8 +1,12 @@
 import express from "express"
 import cookieParser from "cookie-parser"
 import cors from "cors"
-import { register, login, authLogin, authMiddleware, authProfile, authSettings, authChangePassword, authDownloadAvatar, authGetAvatar, authLogout } from "./controllers/authController.js"
-import { createAlbum, showAlbums, deleteAlbum, getAlbumImage, getUserImage, editAlbum, saveChangesAlbum, deleteImagesAlbum } from "./controllers/albumController.js";
+import { authRegister, authEnter, authMiddleware, authLogout, authLogin } from "./controllers/authController.js";
+import { getProfile, setProfileUpdates, changeProfilePassword, getProfileAvatar, downloadProfileAvatar } from "./controllers/profileController.js";
+import { createAlbum, showAlbums, deleteAlbum, editAlbum, saveAlbumChanges } from "./controllers/albumController.js";
+import { getUserImage, getAlbumImage, deleteAlbumImages } from "./controllers/imageController.js";
+
+
 import { showAlbum, showProfile, showUsers } from "./controllers/shareController.js";
 
 import main from "./controllers/mainController.js";
@@ -17,17 +21,17 @@ app.use(cors({
 }));
 
 // Auth
-app.post("/api/login", login);
-app.post("/api/register", register);
-app.get("/api/auth", authMiddleware, authLogin);
+app.post("/api/login", authLogin);
+app.post("/api/register", authRegister);
+app.get("/api/auth", authMiddleware, authEnter);
 app.get("/api/logout", authMiddleware, authLogout);
 
 // Profile settings
-app.get("/api/profile", authMiddleware, authProfile);
-app.post("/api/settings/profile", authMiddleware, authSettings);
-app.post("/api/settings/password", authMiddleware, authChangePassword);
-app.get("/api/settings/avatar", authMiddleware, authGetAvatar);
-app.post("/api/settings/avatar", authMiddleware, authDownloadAvatar);
+app.get("/api/profile", authMiddleware, getProfile);
+app.post("/api/settings/profile", authMiddleware, setProfileUpdates);
+app.post("/api/settings/password", authMiddleware, changeProfilePassword);
+app.get("/api/settings/avatar", authMiddleware, getProfileAvatar);
+app.post("/api/settings/avatar", authMiddleware, downloadProfileAvatar);
 
 // Creating & managing albums
 app.post("/api/albums/create", authMiddleware, createAlbum);
@@ -36,8 +40,8 @@ app.get("/api/albums/show", authMiddleware, showAlbums);
 
 // Editing albums
 app.get("/api/albums/edit/:album_id", authMiddleware, editAlbum);
-app.post("/api/albums/edit/:album_id", authMiddleware, saveChangesAlbum);
-app.delete("/api/albums/edit/:image_id", authMiddleware, deleteImagesAlbum);
+app.post("/api/albums/edit/:album_id", authMiddleware, saveAlbumChanges);
+app.delete("/api/albums/edit/:image_id", authMiddleware, deleteAlbumImages);
 
 // Share albums & user profiles
 app.get("/api/share/users", showUsers);

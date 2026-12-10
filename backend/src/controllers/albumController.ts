@@ -1,12 +1,9 @@
 import type { Request, Response } from "express";
-import db from "../db/database.js";
+import { responseError } from "../utils/responseError.js";
+import { db } from "../db/database.js";
 import multer from "multer";
 import path from "path";
 import crypto from "crypto";
-
-function createErrorResponse(res: Response, status: number, message: string) {
-  return res.status(status).json({ error: message });
-}
 
 export function createAlbum(req: any, res: Response) {
 
@@ -20,8 +17,8 @@ export function createAlbum(req: any, res: Response) {
 
   const upload = multer({ storage }).array("images", 100);
   upload(req, res, (err) => {
-    if (err) return createErrorResponse(res, 500, err.message);
-    if (!req.files) return createErrorResponse(res, 400, "Файл не выбран");
+    if (err) return responseError(res, 500, err.message);
+    if (!req.files) return responseError(res, 400, "Файл не выбран");
 
     const title = req.body.title;
     const files = req.files;
@@ -76,29 +73,6 @@ export function showAlbums(req: any, res: Response) {
   res.status(200).json(toResponse);
 }
 
-export function getAlbumImage(req: Request, res: Response) {
-  const source: any = req.params.source;
-
-  if (!source) createErrorResponse(res, 400, "Имя файла не указано!");
-
-  const basename = path.basename(source);
-  const pathDir = path.resolve(process.cwd(), "uploads");
-  const fullPath = path.join(pathDir, basename);
-  res.sendFile(fullPath);
-}
-
-export function getUserImage(req: Request, res: Response) {
-  const source: any = req.params.source;
-
-  console.log(source);
-  if (!source) createErrorResponse(res, 400, "Имя файла не указано!");
-
-  const basename = path.basename(source);
-  const pathDir = path.resolve(process.cwd(), "uploads");
-  const fullPath = path.join(pathDir, basename);
-  res.sendFile(fullPath);
-}
-
 export function deleteAlbum(req: any, res: Response) {
   const albumId = req.body.albumId;
 
@@ -144,7 +118,7 @@ export function editAlbum(req: any, res: Response) {
   });
 }
 
-export function saveChangesAlbum(req: any, res: Response) {
+export function saveAlbumChanges(req: any, res: Response) {
 
   const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, 'uploads/'),
@@ -157,8 +131,8 @@ export function saveChangesAlbum(req: any, res: Response) {
   const upload = multer({ storage }).array("images", 100);
 
   upload(req, res, (err) => {
-    if (err) return createErrorResponse(res, 500, err.message);
-    if (!req.files) return createErrorResponse(res, 400, "Файл не выбран");
+    if (err) return responseError(res, 500, err.message);
+    if (!req.files) return responseError(res, 400, "Файл не выбран");
 
     const album_id: any = req.params.album_id;
     const title = req.body.title;
@@ -181,15 +155,4 @@ export function saveChangesAlbum(req: any, res: Response) {
 
     res.status(200).json({ status: "ok" });
   })
-}
-
-export function deleteImagesAlbum(req: any, res: Response) {
-  const imageId: number = req.params.image_id;
-
-  const deleteImageStatement = db.prepare(`
-    DELETE FROM images
-    WHERE image_id=?
-    `);
-  const data = deleteImageStatement.run(imageId);
-  res.status(200).json({ status: "ok" });
 }
