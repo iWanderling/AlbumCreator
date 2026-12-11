@@ -1,78 +1,70 @@
 import type { Request, Response } from "express";
-import { db } from "../db/database.js";
+import { getAlbumByProfileId, getAlbumCoverById, getAlbumImages, getAlbumTitleById, getAllUsers, getProfileById } from "../repositories/shareRepository.js";
+import { responseSuccess } from "../utils/responseSuccess.js";
+import { responseError } from "../utils/responseError.js";
 
 export function showAlbum(req: Request, res: Response) {
-  const albumId = req.params.album_id;
-  const sources: string[] = [];
+  try {
+    const albumId = req.params.album_id;
+    const sources: string[] = [];
 
-  const getAlbumTitleStatement = db.prepare(`
-    SELECT title
-    FROM albums
-    WHERE album_id=?
-    `);
-  const titleInfo: any = getAlbumTitleStatement.get(albumId);
-  const title = titleInfo.title;
+    const title = getAlbumTitleById(Number(albumId));
 
-  const getAlbumStatement = db.prepare(`
-    SELECT source
-    FROM images
-    WHERE album_id=?
-    `);
-  const data: any = getAlbumStatement.all(albumId);
+    if (title) {
+      const images = getAlbumImages(Number(albumId));
+      for (let i of images) sources.push(`/api/images/a/${i.source}`);
+    } else {
+      return responseError(res, 400, "Не удалось найти альбом!");
+    }
 
-  for (let i of data) sources.push(`/api/images/a/${i.source}`);
-  res.status(200).json(
-    {
-      title,
-      sources
-    });
+    return responseSuccess(res, 200, "Альбом загружен", { title, sources });
+  } catch (error) {
+    responseError(res, 400, "Не удалось загрузить альбом!");
+  }
 }
 
 export function showProfile(req: Request, res: Response) {
-  const userId = req.params.profile_id;
-  const albums: any[] = [];
+  try {
+    const profileId = req.params.profile_id;
+    const albumsToResponse: any[] = [];
 
-  const getUserInfoStatement = db.prepare(`
-    SELECT name, surname, avatar
-    FROM users
-    WHERE user_id=?
-    `);
-  const user: any = getUserInfoStatement.get(userId);
-  user.avatar = `/api/images/u/${user.avatar}`;
+    const profile = getProfileById(Number(profileId));
 
-  const getUserAlbumsStatement = db.prepare(`
-    SELECT * 
-    FROM albums
-    WHERE user_id=?
-    `);
-  const albumsData: any = getUserAlbumsStatement.all(userId);
+    if (profile) {
+      profile.avatar = `/api/images/u/${profile.avatar}`;
+      const albums = getAlbumByProfileId(Number(profileId));
 
-  const getAlbumCover = db.prepare(`
-    SELECT source
-    FROM images
-    WHERE album_id=?`);
+      if (albums) {
+        for (let album of albums) {
+          const albumId = album.album_id;
+          const title = album.title;
+          const cover = getAlbumCoverById(Number(albumId));
+          albumsToResponse.push({ albumId, title, cover });
+        }
 
-  for (let album of albumsData) {
-    const image: any = getAlbumCover.get(album.album_id);
-    albums.push({
-      album_id: album.album_id,
-      title: album.title,
-      cover: `/api/images/a/${image.source}`
-    });
+        return responseSuccess(res, 200, "Профиль загружен", { profile, albums });
+      } else {
+        return responseError(res, 400, "Альбомы не найдены");
+      }
+    }
+    return responseError(res, 400, "Профиль не найден");
+  } catch (error) {
+    return responseError(res, 400, "Не удалось загрузить профиль");
   }
 
-  res.status(200).json({
-    user,
-    albums
-  })
 }
 
 export function showUsers(req: Request, res: Response) {
-  const getUsersStatement = db.prepare(`
-    SELECT user_id, name, surname, avatar
-    FROM users
-    `);
-  const data: any = getUsersStatement.all();
-  for (let user of data) user.avatar = `/api/images/a/${user.avatar}`;
-  res.status(200).json(data);
+  const apiPath = (source: string) => `/api/images/a/${source}`;
+
+  try {
+    const users = getAllUsers();
+    if (users) {
+      for (let user of users) user.avatar = apiPath(user.avatar);
+      return responseSuccess(res, 200, "Все пользователи сайта загружены");
+    }
+    return responseError(res, 400, "Пользователи не найдены");
+  } catch (error) {
+    return responseError(res, 400, "Не удалось загрузить пользователей");
+  }
 }

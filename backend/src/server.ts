@@ -2,7 +2,7 @@ import express from "express"
 import cookieParser from "cookie-parser"
 import cors from "cors"
 import { authRegister, authEnter, authMiddleware, authLogout, authLogin } from "./controllers/authController.js";
-import { getProfile, setProfileUpdates, changeProfilePassword, getProfileAvatar, downloadProfileAvatar } from "./controllers/profileController.js";
+import { getProfile, setProfileUpdates, changeProfilePassword, downloadProfileAvatar, uploadProfileAvatar2 } from "./controllers/profileController.js";
 import { createAlbum, showAlbums, deleteAlbum, editAlbum, saveAlbumChanges } from "./controllers/albumController.js";
 import { getUserImage, getAlbumImage, deleteAlbumImages } from "./controllers/imageController.js";
 
@@ -30,8 +30,8 @@ app.get("/api/logout", authMiddleware, authLogout);
 app.get("/api/profile", authMiddleware, getProfile);
 app.post("/api/settings/profile", authMiddleware, setProfileUpdates);
 app.post("/api/settings/password", authMiddleware, changeProfilePassword);
-app.get("/api/settings/avatar", authMiddleware, getProfileAvatar);
-app.post("/api/settings/avatar", authMiddleware, downloadProfileAvatar);
+app.get("/api/settings/avatar", authMiddleware, downloadProfileAvatar);
+app.post("/api/settings/avatar", authMiddleware, uploadProfileAvatar2);
 
 // Creating & managing albums
 app.post("/api/albums/create", authMiddleware, createAlbum);

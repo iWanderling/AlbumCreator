@@ -1,105 +1,88 @@
-import multer from "multer";
-import path from "path";
-import { db } from "../db/database.js";
-import type { Response } from "express";
+import type { Request, Response } from "express";
+import { getProfileAvatar, getProfileById, updateProfile, updateProfilePassword, uploadProfileAvatar } from "../repositories/profileRepository.js";
+import { responseSuccess } from "../utils/responseSuccess.js";
+import { responseError } from "../utils/responseError.js";
+import { uploadImage } from "../middlewares/multerMiddleware.js";
 
-export function getProfile(req: any, res: Response) {
-  const userId = req.user.userId;
+interface ProfileRequest extends Request {
+  user: { userId: string }
+}
 
+export function getProfile(req: ProfileRequest, res: Response) {
   try {
-    const stmt = db.prepare(`SELECT email, name, surname FROM users WHERE user_id = ?`);
-    const data = stmt.get(userId);
-    res.json(data);
-  } catch {
-    res.status(401).json();
+    const profileId = req.user.userId;
+    const profile = getProfileById(Number(profileId));
+    if (profile) return responseSuccess(res, 200, "Профиль загружен");
+    return responseError(res, 400, "Профиль не найден");
+  } catch (error) {
+    return responseError(res, 400, "Не удалось загрузить профиль");
   }
 }
 
-export function setProfileUpdates(req: any, res: Response) {
-  const userId = req.user.userId;
-  const data = req.body;
+interface ProfileUpdatesType {
+  email: string,
+  name: string,
+  surname: string
+}
 
-  const stmt = db.prepare(`
-    UPDATE users
-    SET email=?, name=?, surname=?
-    WHERE user_id=?
-    `);
-
-  const _ = stmt.run(data.email, data.name, data.surname, userId);
-
-  res.status(200).json({ success: "true" });
+export function setProfileUpdates(req: ProfileRequest, res: Response) {
+  try {
+    const profileId = req.user.userId;
+    const updates: ProfileUpdatesType = req.body;
+    updateProfile(Number(profileId), updates);
+    return responseSuccess(res, 200, "Данные профиля обновлены");
+  } catch (error) {
+    responseError(res, 400, "Не удалось обновить данные профиля");
+  }
 };
 
-export function changeProfilePassword(req: any, res: Response) {
-  const userId = req.user.userId;
-  const data = req.body;
+interface UpdateProfilePasswordType {
+  previous: string,
+  new: string,
+  submit: string
+}
 
-  const stmt1 = db.prepare(`
-    SELECT password
-    FROM users
-    WHERE user_id=?
-    `);
+export function changeProfilePassword(req: ProfileRequest, res: Response) {
+  try {
+    const profileId = req.user.userId;
+    const passwords: UpdateProfilePasswordType = req.body;
 
-  const current: any = stmt1.get(userId);
+    const status = updateProfilePassword(Number(profileId), passwords);
 
-  if (data.previous === current.password && data.new === data.submit) {
-    const stmt = db.prepare(`
-    UPDATE USERS
-    SET password=?
-    WHERE user_id=?
-    `);
+    switch (status) {
+      case "changed": return responseSuccess(res, 200, "Пароль изменён");
+      case "different": return responseError(res, 400, "Пароли не совпадают");
+      case "incorrect": return responseError(res, 400, "Текущий пароль указан неверно");
+      default: throw new Error("Не удалось изменить пароль");
+    }
 
-    const _ = stmt.run(data.submit, userId);
-    res.status(200).json({ message: "changed" });
-  }
-  else {
-    res.status(401).json({ message: "failed" });
+  } catch (error) {
+    return responseError(res, 400, "Не удалось изменить пароль");
   }
 }
 
-export const getProfileAvatar = (req: any, res: Response) => {
-  const userId = req.user.userId;
-
-  const stmt = db.prepare(`
-    SELECT avatar
-    FROM users
-    WHERE user_id=? 
-    `);
-
-  const data: any = stmt.get(userId);
-  const filepath = path.resolve(process.cwd(), "uploads");
-  const filename = path.join(filepath, data.avatar);
+export const downloadProfileAvatar = (req: ProfileRequest, res: Response) => {
+  const profileId = req.user.userId;
+  const filename = getProfileAvatar(Number(profileId));
   res.sendFile(filename);
 }
 
-export const downloadProfileAvatar = (req: any, res: Response) => {
+export const uploadProfileAvatar2 = (req: ProfileRequest, res: Response) => {
 
-  const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, 'uploads/'),
-    filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname))
-  });
+  const uploadScript = () => {
+    try {
+      const profileId = req.user.userId;
+      const filename = req.file?.filename;
 
-  const upload = multer({ storage }).single("image");
-
-  upload(req, res, (err) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
+      if (profileId && filename) {
+        uploadProfileAvatar(Number(profileId), filename);
+        return responseSuccess(res, 200, "Изображение загружено");
+      }
+      return responseError(res, 400, "Изображение не найдено");
+    } catch (error) {
+      return responseError(res, 400, "Не удалось загрузить изображение");
     }
-    if (!req.file) {
-      return res.status(400).json({ error: 'Файл не выбран' });
-    }
+  }
 
-    const userId = req.user.userId;
-    const filename = req.file.filename;
-
-    const stmt = db.prepare(`
-      UPDATE users
-      SET avatar=?
-      WHERE user_id=?
-      `);
-
-    const _ = stmt.run(filename, userId);
-
-    res.json({ avatarSrc: filename });
-  });
+  uploadImage(req, res, uploadScript);
 }

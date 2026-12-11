@@ -11,7 +11,7 @@ export function authLogout(req: Request, res: Response) {
     path: "/"
   });
 
-  return res.status(200).json({ success: true });
+  return responseSuccess(res, 200, "Успешный выход со страницы");
 }
 
 export function authRegister(req: Request, res: Response) {

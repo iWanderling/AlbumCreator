@@ -1,7 +1,8 @@
-import type { Request, Response, NextFunction } from "express";
 import type { JwtPayload } from "jsonwebtoken";
 import { JWT_KEY } from "../env/env.js";
 import jwt from "jsonwebtoken";
+
+import type { Request, Response, NextFunction } from "express";
 import { responseError } from "../utils/responseError.js";
 
 interface UserRequest extends Request {
