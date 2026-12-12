@@ -1,158 +1,126 @@
 import type { Request, Response } from "express";
 import { responseError } from "../utils/responseError.js";
-import { db } from "../db/database.js";
-import multer from "multer";
-import path from "path";
-import crypto from "crypto";
+import { changeAlbumTitle, createNewAlbum, deleteAlbumById, getAlbumCover, getAlbumImages, getAlbumTitle, getAllAlbums, uploadImageToAlbum } from "../repositories/albumRepository.js";
+import { uploadImages } from "../middlewares/multerMiddleware.js";
+import { responseSuccess } from "../utils/responseSuccess.js";
 
-export function createAlbum(req: any, res: Response) {
+interface ProfileRequest extends Request {
+  user: { userId: string }
+}
 
-  const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, 'uploads/'),
-    filename: (req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase();
-      cb(null, `${crypto.randomUUID()}${ext}`);
+export function createAlbum(req: ProfileRequest, res: Response) {
+
+  const uploadScript = () => {
+    try {
+      const title = req.body.title;
+      const files = req.files;
+      const profileId = req.user.userId;
+
+      if (!profileId) {
+        return responseError(res, 400, "Профиль не найден");
+      }
+
+      if (Array.isArray(files)) {
+        const albumId = Number(createNewAlbum(Number(profileId), title));
+
+        for (let f of files) {
+          uploadImageToAlbum(albumId, f.filename);
+        }
+        return responseSuccess(res, 200, "Альбом успешно создан");
+      } else {
+        return responseError(res, 400, "Необходимо загрузить фотографии");
+      }
+    } catch (error) {
+      return responseError(res, 400, "Не удалось создать альбом");
     }
-  });
-
-  const upload = multer({ storage }).array("images", 100);
-  upload(req, res, (err) => {
-    if (err) return responseError(res, 500, err.message);
-    if (!req.files) return responseError(res, 400, "Файл не выбран");
-
-    const title = req.body.title;
-    const files = req.files;
-    const userId = req.user.userId;
-
-    const createAlbumStatement = db.prepare(`
-      INSERT INTO albums (title, user_id)
-      VALUES (?, ?)
-      `);
-    let info = createAlbumStatement.run(title, userId);
-
-    const albumId = info.lastInsertRowid;
-    for (let i of files) {
-      let addImageStatement = db.prepare(`
-        INSERT INTO images (source, album_id)
-        VALUES (?, ?)
-        `);
-      info = addImageStatement.run(i.filename, albumId);
-    };
-
-    res.status(200).json({ albumId });
-  })
-}
-
-export function showAlbums(req: any, res: Response) {
-  const userId = req.user.userId;
-  const toResponse: any[] = [];
-
-  const getAlbumsStatement = db.prepare(`
-    SELECT album_id, title FROM albums
-    WHERE user_id=?
-    `);
-  let data: any = getAlbumsStatement.all(userId);
-
-  const getImagesStatement = db.prepare(`
-      SELECT source FROM images
-      WHERE album_id=?
-  `);
-
-  for (let album of data) {
-    let albumId = album.album_id;
-    let albumTitle = album.title;
-
-    let data: any = getImagesStatement.get(albumId);
-    toResponse.push({
-      title: albumTitle,
-      cover: `/api/images/a/${data.source}`,
-      albumId
-    });
   }
-
-  res.status(200).json(toResponse);
+  uploadImages(req, res, uploadScript);
 }
 
-export function deleteAlbum(req: any, res: Response) {
-  const albumId = req.body.albumId;
-
-  const deleteAlbumStatement = db.prepare(`
-    DELETE FROM albums
-    WHERE album_id=?
-    `);
-  const data = deleteAlbumStatement.run(albumId);
-
-  res.status(200).json({ status: "ok" });
+interface OwnAlbums {
+  title: string,
+  cover: string,
+  albumId: number
 }
 
-export function editAlbum(req: any, res: Response) {
-  const userId = req.user.userId;
-  const albumId: any = req.params.album_id;
+export function showAlbums(req: ProfileRequest, res: Response) {
+  try {
+    const profileId = req.user.userId;
+    const toResponse: OwnAlbums[] = [];
 
-  const getAlbumTitleStatement = db.prepare(`
-    SELECT title
-    FROM albums
-    WHERE album_id=?
-    `);
-  const albumInfo: any = getAlbumTitleStatement.get(albumId);
+    if (!profileId) {
+      return responseError(res, 400, "Не удалось загрузить профиль");
+    }
 
-  const getAlbumStatement = db.prepare(`
-    SELECT * 
-    FROM images
-    WHERE album_id=?
-    `);
+    const albums = getAllAlbums(profileId);
+    const src = (cover: string) => `/api/images/a/${cover}`;
 
-  const imagesInfo: any[] = getAlbumStatement.all(albumId);
-  const imagesResponse: any = [];
+    for (let album of albums) {
+      let albumId = album.album_id;
+      let title = album.title;
+      let cover = src(getAlbumCover(albumId));
+      toResponse.push({ albumId, title, cover });
+    }
 
-  imagesInfo.forEach(image => {
-    imagesResponse.push({
-      imageId: image.image_id,
-      source: `/api/images/a/${image.source}`
-    })
-  });
+    return responseSuccess(res, 200, "Все альбомы загружены", toResponse);
+  } catch (error) {
+    return responseError(res, 400, "Не удалось загрузить альбомы");
+  }
+}
 
-  res.status(200).json({
-    title: albumInfo.title,
-    images: imagesResponse
-  });
+export function deleteAlbum(req: Request, res: Response) {
+  try {
+    const albumId = req.body.albumId;
+    deleteAlbumById(albumId);
+    return responseSuccess(res, 200, "Альбом удалён");
+  } catch (error) {
+    return responseError(res, 400, "Не удалось удалить альбом");
+  }
+}
+
+interface ImagesToResponse {
+  imageId: string,
+  source: string
+}
+
+export function editAlbum(req: Request, res: Response) {
+  try {
+    const albumId = req.params.album_id;
+
+    const title = getAlbumTitle(Number(albumId));
+    const images = getAlbumImages(Number(albumId));
+    const imagesToResponse: ImagesToResponse[] = [];
+
+    images.forEach(image => {
+      imagesToResponse.push({
+        imageId: image.image_id,
+        source: `/api/images/a/${image.source}`
+      })
+    });
+
+    return responseSuccess(res, 200, "Альбом загружен", { title, images: imagesToResponse });
+  } catch (error) {
+    return responseError(res, 400, "Не удалось загрузить альбом");
+  }
 }
 
 export function saveAlbumChanges(req: any, res: Response) {
+  const uploadScript = () => {
+    try {
+      const albumId = req.params.album_id;
+      const title = req.body.title;
+      const files = req.files;
 
-  const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, 'uploads/'),
-    filename: (req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase();
-      cb(null, `${crypto.randomUUID()}${ext}`);
+      changeAlbumTitle(albumId, title);
+      for (let f of files) {
+        uploadImageToAlbum(albumId, f.filename);
+      }
+
+      return responseSuccess(res, 200, "Изменения сохранены");
+    } catch (error) {
+      return responseError(res, 400, "Не удалось сохранить изменения");
     }
-  });
+  }
 
-  const upload = multer({ storage }).array("images", 100);
-
-  upload(req, res, (err) => {
-    if (err) return responseError(res, 500, err.message);
-    if (!req.files) return responseError(res, 400, "Файл не выбран");
-
-    const album_id: any = req.params.album_id;
-    const title = req.body.title;
-    const images = req.files;
-
-    const saveNewTitleStatement = db.prepare(`
-      UPDATE albums
-      SET title=?
-      WHERE album_id=?
-      `);
-    let titleInfo = saveNewTitleStatement.run(title, album_id);
-
-    let addImageStatement = db.prepare(`
-        INSERT INTO images (source, album_id)
-        VALUES (?, ?)
-        `);
-    for (let i of images) {
-      let info = addImageStatement.run(i.filename, album_id);
-    };
-
-    res.status(200).json({ status: "ok" });
-  })
+  uploadImages(req, res, uploadScript);
 }
