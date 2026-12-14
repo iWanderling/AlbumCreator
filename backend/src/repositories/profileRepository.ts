@@ -28,31 +28,15 @@ export function updateProfile(profileId: number, updates: UpdateProfileType) {
   stmt.run(updates.email, updates.name, updates.surname, profileId);
 }
 
-interface UpdatePasswordType {
-  previous: string,
-  new: string,
-  submit: string
+export function getProfilePassword(profileId: number): string | undefined {
+  const stmt = db.prepare(` SELECT password FROM users WHERE user_id=? `);
+  const profile = stmt.get(profileId) as { password: string } | undefined;
+  return profile?.password;
 }
 
-type UpdatePasswordStates = "changed" | "different" | "incorrect";
-
-export function updateProfilePassword(profileId: number, passwords: UpdatePasswordType): UpdatePasswordStates {
-  const getPasswordStmt = db.prepare(` SELECT password FROM users WHERE user_id=? `);
-  const profile = getPasswordStmt.get(profileId) as { password: string } | undefined;
-
-  if (profile) {
-    const currentPassword = profile.password;
-
-    if (currentPassword && passwords.previous === currentPassword) {
-      if (passwords.new === passwords.submit) {
-        const update = db.prepare(`UPDATE users SET password=? WHERE user_id=? `);
-        update.run(passwords.submit, profileId);
-        return "changed";
-      }
-      return "different";
-    }
-  }
-  return "incorrect";
+export function updateProfilePassword(profileId: number, password: string) {
+  const stmt = db.prepare(`UPDATE users SET password=? WHERE user_id=? `);
+  stmt.run(password, profileId);
 }
 
 export function getProfileAvatar(profileId: number): string {

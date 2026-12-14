@@ -1,8 +1,9 @@
 import type { Request, Response } from "express";
-import { getProfileAvatar, getProfileById, updateProfile, updateProfilePassword, uploadProfileAvatar } from "../repositories/profileRepository.js";
+import { getProfileAvatar, getProfileById, updateProfile, getProfilePassword, uploadProfileAvatar, updateProfilePassword } from "../repositories/profileRepository.js";
 import { responseSuccess } from "../utils/responseSuccess.js";
 import { responseError } from "../utils/responseError.js";
 import { uploadImage } from "../middlewares/multerMiddleware.js";
+import bcrypt from "bcrypt";
 import path from "path";
 
 export function getProfile(req: Request, res: Response) {
@@ -49,7 +50,7 @@ interface UpdateProfilePasswordType {
   submit: string
 }
 
-export function changeProfilePassword(req: Request, res: Response) {
+export async function changeProfilePassword(req: Request, res: Response) {
   try {
     const profileId = req.user?.userId;
 
@@ -58,16 +59,22 @@ export function changeProfilePassword(req: Request, res: Response) {
     }
 
     const passwords: UpdateProfilePasswordType = req.body;
+    const previousPassword = getProfilePassword(Number(profileId));
 
-    const status = updateProfilePassword(Number(profileId), passwords);
+    if (previousPassword) {
+      const isPasswordValid = await bcrypt.compare(passwords.previous, previousPassword);
+      if (!isPasswordValid) return responseError(res, 400, "Текущий пароль указан неверно");
 
-    switch (status) {
-      case "changed": return responseSuccess(res, 200, "Пароль изменён");
-      case "different": return responseError(res, 400, "Пароли не совпадают");
-      case "incorrect": return responseError(res, 400, "Текущий пароль указан неверно");
-      default: throw new Error("Не удалось изменить пароль");
+      if (passwords.new === passwords.submit) {
+        const saltRounds = 10;
+        const passwordHash = await bcrypt.hash(passwords.new, saltRounds);
+        updateProfilePassword(Number(profileId), passwordHash);
+        return responseSuccess(res, 200, "Пароль изменён");
+      }
+
+      return responseError(res, 400, "Пароли не совпадают");
     }
-
+    return responseError(res, 400, "Пользователь не найден");
   } catch (error) {
     return responseError(res, 400, "Не удалось изменить пароль");
   }

@@ -3,6 +3,7 @@ import { authCreateSessionCookie } from "../middlewares/authMiddleware.js";
 import { isUserExist, createUser, getUserByEmail } from "../repositories/authRepository.js";
 import { responseError } from "../utils/responseError.js";
 import { responseSuccess } from "../utils/responseSuccess.js";
+import bcrypt from "bcrypt";
 
 export function authLogout(req: Request, res: Response) {
   res.clearCookie("accessToken", {
@@ -14,7 +15,7 @@ export function authLogout(req: Request, res: Response) {
   return responseSuccess(res, 200, "Успешный выход со страницы");
 }
 
-export function authRegister(req: Request, res: Response) {
+export async function authRegister(req: Request, res: Response) {
   const { email, password, name } = req.body;
 
   try {
@@ -26,7 +27,10 @@ export function authRegister(req: Request, res: Response) {
       return responseError(res, 400, "Пользователь уже существует!");
     }
 
-    createUser(email, password, name);
+    const saltRounds = 10;
+    const passwordHash = await bcrypt.hash(password, saltRounds);
+
+    createUser(email, passwordHash, name);
     return responseSuccess(res, 201, "Успешная регистрация!");
   }
   catch (error) {
