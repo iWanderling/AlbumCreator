@@ -3,10 +3,6 @@ import path from "path";
 import type { Request, Response } from "express";
 import { responseError } from "../utils/responseError.js";
 
-interface ProfileRequest extends Request {
-  user: { userId: string }
-}
-
 function Storage() {
   const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, 'uploads/'),
@@ -19,7 +15,7 @@ function Storage() {
   return storage;
 }
 
-export function uploadImage(req: ProfileRequest, res: Response, script: Function) {
+export function uploadImage(req: Request, res: Response, script: Function) {
   const storage = Storage();
   const upload = multer({ storage }).single("image");
 
@@ -30,7 +26,7 @@ export function uploadImage(req: ProfileRequest, res: Response, script: Function
   });
 };
 
-export function uploadImages(req: ProfileRequest, res: Response, script: Function) {
+export function uploadImages(req: Request, res: Response, script: Function) {
   const storage = Storage();
   const upload = multer({ storage }).array("images", 100);
 

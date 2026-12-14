@@ -1,20 +1,20 @@
 import type { Request, Response } from "express";
 import { responseError } from "../utils/responseError.js";
-import { changeAlbumTitle, createNewAlbum, deleteAlbumById, getAlbumCover, getAlbumImages, getAlbumTitle, getAllAlbums, uploadImageToAlbum } from "../repositories/albumRepository.js";
 import { uploadImages } from "../middlewares/multerMiddleware.js";
 import { responseSuccess } from "../utils/responseSuccess.js";
+import {
+  changeAlbumTitle, createNewAlbum, deleteAlbumById,
+  deleteImageById, getAlbumCover, getAlbumImages,
+  getAlbumTitle, getAllAlbums, uploadImageToAlbum
+} from "../repositories/albumRepository.js";
 
-interface ProfileRequest extends Request {
-  user: { userId: string }
-}
-
-export function createAlbum(req: ProfileRequest, res: Response) {
+export function createAlbum(req: Request, res: Response) {
 
   const uploadScript = () => {
     try {
       const title = req.body.title;
       const files = req.files;
-      const profileId = req.user.userId;
+      const profileId = req.user?.userId;
 
       if (!profileId) {
         return responseError(res, 400, "Профиль не найден");
@@ -43,9 +43,9 @@ interface OwnAlbums {
   albumId: number
 }
 
-export function showAlbums(req: ProfileRequest, res: Response) {
+export function showAlbums(req: Request, res: Response) {
   try {
-    const profileId = req.user.userId;
+    const profileId = req.user?.userId;
     const toResponse: OwnAlbums[] = [];
 
     if (!profileId) {
@@ -104,16 +104,19 @@ export function editAlbum(req: Request, res: Response) {
   }
 }
 
-export function saveAlbumChanges(req: any, res: Response) {
+export function saveAlbumChanges(req: Request, res: Response) {
   const uploadScript = () => {
     try {
-      const albumId = req.params.album_id;
+      const albumId = Number(req.params.album_id);
       const title = req.body.title;
       const files = req.files;
 
       changeAlbumTitle(albumId, title);
-      for (let f of files) {
-        uploadImageToAlbum(albumId, f.filename);
+
+      if (Array.isArray(files)) {
+        for (let f of files) {
+          uploadImageToAlbum(albumId, f.filename);
+        }
       }
 
       return responseSuccess(res, 200, "Изменения сохранены");
@@ -123,4 +126,14 @@ export function saveAlbumChanges(req: any, res: Response) {
   }
 
   uploadImages(req, res, uploadScript);
+}
+
+export function deleteAlbumImages(req: Request, res: Response) {
+  try {
+    const imageId = req.params.image_id;
+    deleteImageById(Number(imageId));
+    responseSuccess(res, 200, "Изображение удалено");
+  } catch (error) {
+    responseError(res, 400, "Не удалось удалить изображение");
+  }
 }

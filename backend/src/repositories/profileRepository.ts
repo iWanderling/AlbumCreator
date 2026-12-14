@@ -1,5 +1,4 @@
 import { db } from "../db/database.js";
-import path from "path";
 
 interface ProfileType {
   email: string,
@@ -59,12 +58,8 @@ export function updateProfilePassword(profileId: number, passwords: UpdatePasswo
 export function getProfileAvatar(profileId: number): string {
   const stmt = db.prepare(` SELECT avatar FROM users WHERE user_id=? `);
   const profile = stmt.get(profileId) as { avatar: string };
-
   const src = profile.avatar;
-  const filepath = path.resolve(process.cwd(), "uploads");
-  const filename = path.join(filepath, src);
-
-  return filename;
+  return src;
 }
 
 export function uploadProfileAvatar(profileId: number, filename: string) {

@@ -3,14 +3,16 @@ import { getProfileAvatar, getProfileById, updateProfile, updateProfilePassword,
 import { responseSuccess } from "../utils/responseSuccess.js";
 import { responseError } from "../utils/responseError.js";
 import { uploadImage } from "../middlewares/multerMiddleware.js";
+import path from "path";
 
-interface ProfileRequest extends Request {
-  user: { userId: string }
-}
-
-export function getProfile(req: ProfileRequest, res: Response) {
+export function getProfile(req: Request, res: Response) {
   try {
-    const profileId = req.user.userId;
+    const profileId = req.user?.userId;
+
+    if (!profileId) {
+      return responseError(res, 400, "ID профиля не найдено");
+    }
+
     const profile = getProfileById(Number(profileId));
     if (profile) return responseSuccess(res, 200, "Профиль загружен");
     return responseError(res, 400, "Профиль не найден");
@@ -25,9 +27,14 @@ interface ProfileUpdatesType {
   surname: string
 }
 
-export function setProfileUpdates(req: ProfileRequest, res: Response) {
+export function setProfileUpdates(req: Request, res: Response) {
   try {
-    const profileId = req.user.userId;
+    const profileId = req.user?.userId;
+
+    if (!profileId) {
+      return responseError(res, 400, "ID профиля не найдено");
+    }
+
     const updates: ProfileUpdatesType = req.body;
     updateProfile(Number(profileId), updates);
     return responseSuccess(res, 200, "Данные профиля обновлены");
@@ -42,9 +49,14 @@ interface UpdateProfilePasswordType {
   submit: string
 }
 
-export function changeProfilePassword(req: ProfileRequest, res: Response) {
+export function changeProfilePassword(req: Request, res: Response) {
   try {
-    const profileId = req.user.userId;
+    const profileId = req.user?.userId;
+
+    if (!profileId) {
+      return responseError(res, 400, "ID профиля не найдено");
+    }
+
     const passwords: UpdateProfilePasswordType = req.body;
 
     const status = updateProfilePassword(Number(profileId), passwords);
@@ -61,17 +73,36 @@ export function changeProfilePassword(req: ProfileRequest, res: Response) {
   }
 }
 
-export const downloadProfileAvatar = (req: ProfileRequest, res: Response) => {
-  const profileId = req.user.userId;
-  const filename = getProfileAvatar(Number(profileId));
-  res.sendFile(filename);
+export const downloadProfileAvatar = (req: Request, res: Response) => {
+  try {
+    const profileId = req.user?.userId;
+
+    if (!profileId) {
+      return responseError(res, 400, "ID профиля не найдено");
+    }
+
+    const filename = getProfileAvatar(Number(profileId));
+
+    if (!filename) return responseError(res, 400, "Не удалось получить аватарку");
+
+    const filepath = path.resolve(process.cwd(), "uploads");
+
+    return res.sendFile(filename, { root: filepath }, (err) => {
+      if (err && !res.headersSent) {
+        return responseError(res, 400, "Не удалось загрузить аватарку");
+      }
+    });
+
+  } catch (error) {
+    return responseError(res, 400, "Не удалось загрузить аватарку");
+  }
 }
 
-export const uploadProfileAvatar2 = (req: ProfileRequest, res: Response) => {
+export const uploadProfileAvatar2 = (req: Request, res: Response) => {
 
   const uploadScript = () => {
     try {
-      const profileId = req.user.userId;
+      const profileId = req.user?.userId;
       const filename = req.file?.filename;
 
       if (profileId && filename) {
