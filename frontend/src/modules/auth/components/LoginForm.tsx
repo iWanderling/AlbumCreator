@@ -3,7 +3,7 @@ import styles from "../styles/Auth.module.css";
 import { useLoginForm } from "../hooks/useLoginForm";
 
 export function LoginForm() {
-  const { message, handleLogin } = useLoginForm();
+  const { message, isSubmitting, handleLogin } = useLoginForm();
 
   return (
     <form
@@ -30,7 +30,7 @@ export function LoginForm() {
           required
         />
       </div>
-      <button className={styles.formSubmitButton}>Войти</button>
+      <button className={styles.formSubmitButton} type="submit" disabled={isSubmitting}>Войти</button>
       {message && <ShowMessage msg={message} />}
     </form>
   )

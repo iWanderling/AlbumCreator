@@ -1,5 +1,5 @@
 import "dotenv/config";
 
 export const JWT_KEY = process.env.JWT_KEY!;
-export const ORIGIN = "http://192.168.31.240:5173";
-export const PORT = 5000;
+export const ORIGIN = process.env.ORIGIN!;
+export const PORT = process.env.PORT!;

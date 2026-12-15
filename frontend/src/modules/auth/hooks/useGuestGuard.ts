@@ -11,7 +11,10 @@ export function useGuestGuard() {
     const verifyGuest = async () => {
       try {
         const res = await authApi.checkAuth();
-        if (res.ok && isMounted) navigate("/profile/settings", { replace: true });
+        if (res.ok && isMounted) {
+          navigate("/profile/settings", { replace: true });
+        } else {
+        }
       } catch {
       }
     }

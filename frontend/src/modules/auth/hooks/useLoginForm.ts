@@ -5,23 +5,42 @@ import { type MessageType, createMessage } from "../../../components/ShowMessage
 
 export function useLoginForm() {
   const navigate = useNavigate();
-  const [message, setMessage] = useState<MessageType | null>();
+  const [message, setMessage] = useState<MessageType | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   async function handleLogin(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isSubmitting) return;
+    setMessage(null);
 
-    const formData = new FormData(e.currentTarget);
-    const login = formData.get("login");
-    const password = formData.get("password");
+    try {
+      const formData = new FormData(e.currentTarget);
+      const login = formData.get("login");
+      const password = formData.get("password");
 
-    if (typeof login === "string" && typeof password === "string") {
+      if (typeof login !== "string" || typeof password !== "string") {
+        setMessage(createMessage("Данные введены неверно!"));
+        return;
+      }
+
+      setIsSubmitting(true);
+
       const payload = { login, password };
       const res = await authApi.login(payload);
 
-      if (res.ok) navigate("/profile", { replace: true });
-      else setMessage(createMessage("Неверный логин или пароль!"));
+      if (!res.ok) {
+        setMessage(createMessage("Неверный логин или пароль!"));
+        return;
+      }
+      navigate("/profile", { replace: true });
+
+    } catch (error) {
+      setMessage(createMessage("Ошибка авторизации, попробуйте позднее!"));
+      return;
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
-  return { message, handleLogin };
+  return { message, isSubmitting, handleLogin };
 }

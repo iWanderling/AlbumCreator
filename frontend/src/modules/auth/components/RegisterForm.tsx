@@ -3,7 +3,7 @@ import styles from "../styles/Auth.module.css";
 import { useRegisterForm } from "../hooks/useRegisterForm";
 
 export function RegisterForm() {
-  const { message, handleRegister } = useRegisterForm();
+  const { message, isSubmitting, handleRegister } = useRegisterForm();
 
   return (
     <form
@@ -43,6 +43,7 @@ export function RegisterForm() {
       <button
         className={styles.formSubmitButton}
         type="submit"
+        disabled={isSubmitting}
       >Регистрация
       </button>
       {message && <ShowMessage msg={message} />}
