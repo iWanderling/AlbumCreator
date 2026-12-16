@@ -1,7 +1,7 @@
 import styles from "./Error.module.css"
 import { useNavigate } from "react-router-dom"
-import Header from '../../../components/Headers/MainHeader'
-import Footer from '../../../components/Footers/MainFooter'
+import { MainHeader } from '../../../components/Headers/MainHeader'
+import { MainFooter } from '../../../components/Footers/MainFooter'
 
 export function Error() {
 
@@ -9,7 +9,7 @@ export function Error() {
 
   return (
     <>
-      <Header />
+      <MainHeader />
       <div className={styles.content}>
         <div className={styles.text}>
           Такой страницы не существует
@@ -18,7 +18,7 @@ export function Error() {
           Вернуться на главную
         </button>
       </div>
-      <Footer />
+      <MainFooter />
     </>
   )
 }

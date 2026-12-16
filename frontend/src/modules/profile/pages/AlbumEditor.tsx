@@ -1,9 +1,11 @@
 import styles from "../styles/AlbumsEditor.module.css";
 import { useAlbumEditor } from "../hooks/useAlbumEditor";
+import { ShowMessage } from "../../../components/ShowMessage/ShowMessage";
 
 export function AlbumEditor() {
   const {
     title, album, tempImagesUrl, inputRef,
+    message, isSubmitting,
     handleSubmit, handleDownloadImages, deleteImage } = useAlbumEditor();
 
   return (
@@ -15,12 +17,14 @@ export function AlbumEditor() {
             className={styles.input}
             type="text"
             name="title"
+            defaultValue={title}
             required
           />
         </div>
         <button
           className={styles.submitButton}
           type="submit"
+          disabled={isSubmitting}
         >
           Сохранить
         </button>
@@ -35,6 +39,8 @@ export function AlbumEditor() {
         />
 
         <button
+          type="button"
+          disabled={isSubmitting}
           className={styles.submitButton}
           onClick={() => inputRef.current?.click()}
         >
@@ -64,6 +70,7 @@ export function AlbumEditor() {
           />
         ))}
       </div>
+      {message && <ShowMessage msg={message} />}
     </main>
   )
 }

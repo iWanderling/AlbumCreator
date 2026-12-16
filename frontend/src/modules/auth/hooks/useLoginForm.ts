@@ -34,7 +34,7 @@ export function useLoginForm() {
       }
       navigate("/profile", { replace: true });
 
-    } catch (error) {
+    } catch {
       setMessage(createMessage("Ошибка авторизации, попробуйте позднее!"));
       return;
     } finally {
